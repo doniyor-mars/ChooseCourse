@@ -1,0 +1,9 @@
+.production-backup/
+.taste-skill/
+*.local
+screenshots/
+*.log
+test-results/
+.env
+.env.*
+!.env.example

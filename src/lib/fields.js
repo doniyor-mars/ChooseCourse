@@ -1,0 +1,83 @@
+import { tr } from '../i18n.js'
+export const columns = {
+  centers: 'name description logo gallery phone telegram instagram website email verification',
+  branches:
+    'center_id city district_id address lat lon phone hours contacts rating rating_count rating_source rating_checked_at',
+  courses:
+    'center_id branch_id category_id title description program price_min price_max price_currency payment_period price_status price_source price_checked_at duration_text schedule format age_group teaching_language level trial certificate teachers seats',
+  categories: 'parent_id name slug',
+  districts: 'city name',
+}
+// Mirrors the column grants in 018_catalog. Never request internal provenance or raw imports.
+export const catalogFields = Object.fromEntries(
+  Object.entries(columns).map(([table, list]) => [
+    table,
+    [
+      'id',
+      'publication',
+      'translations',
+      ...list.split(' '),
+      ...(table === 'centers' ? ['created_at'] : []),
+    ].join(','),
+  ]),
+)
+export const options = {
+  publication: ['draft', 'published', 'archived'],
+  verification: ['pending', 'verified', 'rejected', 'suspended'],
+  format: ['online', 'offline', 'hybrid'],
+  age_group: ['all', 'adults', 'teens', 'children'],
+  trial: ['true', 'false'],
+  certificate: ['true', 'false'],
+  payment_period: ['month', 'course', 'lesson', 'week'],
+  price_status: ['auto_found', 'confirmed', 'center_claimed'],
+}
+export const labels = Object.fromEntries(
+  Object.entries({
+    name: tr('Название'),
+    title: tr('Название'),
+    description: tr('Описание'),
+    logo: tr('Логотип'),
+    gallery: tr('Галерея'),
+    phone: tr('Телефон'),
+    telegram: 'Telegram',
+    instagram: 'Instagram',
+    website: tr('Сайт'),
+    email: 'Email',
+    verification: tr('Верификация'),
+    center_id: tr('Центр'),
+    city: tr('Город'),
+    district_id: tr('Район'),
+    address: tr('Адрес'),
+    lat: tr('Широта'),
+    lon: tr('Долгота'),
+    hours: tr('Часы работы'),
+    contacts: tr('Контакты'),
+    rating: tr('Рейтинг'),
+    rating_count: tr('Число оценок'),
+    rating_source: tr('Источник рейтинга'),
+    rating_checked_at: tr('Дата проверки рейтинга'),
+    branch_id: tr('Филиал'),
+    category_id: tr('Категория'),
+    program: tr('Программа'),
+    price_min: tr('Цена от'),
+    price_max: tr('Цена до'),
+    price_currency: tr('Валюта'),
+    payment_period: tr('Период оплаты'),
+    price_status: tr('Статус цены'),
+    price_source: tr('Источник цены'),
+    price_checked_at: tr('Дата проверки цены'),
+    duration_text: tr('Продолжительность'),
+    schedule: tr('Расписание'),
+    format: tr('Формат'),
+    age_group: tr('Возраст'),
+    teaching_language: tr('Язык обучения'),
+    level: tr('Уровень'),
+    trial: tr('Пробный урок'),
+    certificate: tr('Сертификат'),
+    teachers: tr('Преподаватели'),
+    seats: tr('Свободные места'),
+    parent_id: tr('Родительская категория'),
+    slug: tr('Адрес страницы'),
+    publication: tr('Публикация'),
+  }),
+)

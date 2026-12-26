@@ -1,0 +1,340 @@
+{
+  "5 Plus": {
+    "logo": "/brands/5plus.uz.png",
+    "color": "#35427c",
+    "dark": false
+  },
+  "Academy of Arabic": {
+    "logo": "/brands/academy-of-arabic.uz.png",
+    "color": "#aa9752",
+    "dark": false
+  },
+  "Alliance Française Samarcande": {
+    "logo": "/brands/af-samarcande.uz.webp",
+    "color": "#ec173c",
+    "dark": false
+  },
+  "Alpha": {
+    "logo": "/brands/alpha.uz.png",
+    "color": "#232323",
+    "dark": false
+  },
+  "Art Deco Study": {
+    "logo": "/brands/artdecostudy.uz.png",
+    "color": "#f4bf19",
+    "dark": false
+  },
+  "AVTO GOLD": {
+    "logo": "/brands/avtogold.uz.png",
+    "color": "#ef262a",
+    "dark": false
+  },
+  "Balance": {
+    "logo": "/brands/balance-studio.uz.svg",
+    "color": "#995636",
+    "dark": false
+  },
+  "Born2Swim": {
+    "logo": "/brands/born2swim.uz.svg",
+    "color": "#15528a",
+    "dark": true
+  },
+  "Cambridge Learning Center": {
+    "secondary": "#1c1451",
+    "accent": "#b5a8f7",
+    "pattern": "var(--lines)",
+    "angle": "148deg",
+    "logo": "/brands/cambridgeonline.uz.svg",
+    "color": "#352881",
+    "dark": false
+  },
+  "City Chess": {
+    "logo": "/brands/citychess.uz.png",
+    "color": "#de1e20",
+    "dark": false
+  },
+  "ELITA": {
+    "logo": "/brands/elita-avtomaktab.uz.png",
+    "color": "#e61f1f",
+    "dark": false
+  },
+  "English Club": {
+    "logo": "/brands/englishclub.gl.uz.jpeg",
+    "color": "#0068af",
+    "dark": false
+  },
+  "General Lesson": {
+    "logo": "/brands/g-l.uz.svg",
+    "color": "#265491",
+    "dark": false
+  },
+  "Global School": {
+    "logo": "/brands/global-school.uz.png",
+    "color": "#263e57",
+    "dark": true
+  },
+  "Gordon’s Academy": {
+    "logo": "/brands/gordonsacademy.uz.png",
+    "color": "#131313",
+    "dark": false
+  },
+  "Grand Ta’lim": {
+    "logo": "/brands/grandtalim.uz.svg",
+    "color": "#176d39",
+    "dark": false
+  },
+  "IELTS ZONE": {
+    "logo": "/brands/ieltszone.uz.png",
+    "color": "#3d0050",
+    "dark": false
+  },
+  "Inter Nation English School": {
+    "logo": "/brands/inter-nation.uz.png",
+    "color": "#ff9800",
+    "dark": false
+  },
+  "IT Academy": {
+    "logo": "/brands/it-academy.uz.svg",
+    "color": "#161616",
+    "dark": false
+  },
+  "Japan International School": {
+    "logo": "/brands/japanischool.uz.png",
+    "color": "#e80042",
+    "dark": false
+  },
+  "Katta Tanaffus": {
+    "logo": "/brands/katta-tanaffus.uz.png",
+    "color": "#a000a9",
+    "dark": false
+  },
+  "King’s Academy": {
+    "logo": "/brands/kings.uz.png",
+    "color": "#1b3050",
+    "dark": false
+  },
+  "Mars IT School": {
+    "logo": "/brands/marsit.uz.png",
+    "color": "#ef5428",
+    "dark": true
+  },
+  "Merci Danse": {
+    "logo": "/brands/mercidanse.uz.png",
+    "color": "#df148c",
+    "dark": false
+  },
+  "Mr.DONIYOR’s School": {
+    "logo": "/brands/mrdoniyor.com.png",
+    "color": "#111111",
+    "dark": false
+  },
+  "Najot Ta’lim": {
+    "logo": "/brands/najottalim.uz.svg",
+    "color": "#13946b",
+    "dark": true
+  },
+  "NOON Academy": {
+    "logo": "/brands/noon-academy.uz.png",
+    "color": "#ffc354",
+    "dark": true
+  },
+  "Pakhtakor Kids": {
+    "logo": "/brands/pakhtakor-kids.uz.png",
+    "color": "#273fb0",
+    "dark": false
+  },
+  "PROWEB": {
+    "logo": "/brands/proweb.uz.png",
+    "color": "#161616",
+    "dark": false
+  },
+  "Robify Academy": {
+    "logo": "/brands/robifyacademy.uz.png",
+    "color": "#001a2e",
+    "dark": false
+  },
+  "Samarqand shahar 4-son texnikumi": {
+    "logo": "/brands/samarkand-vtc.uz.png",
+    "color": "#125592",
+    "dark": false
+  },
+  "Skill Space": {
+    "logo": "/brands/skillspace.uz.png",
+    "color": "#27262c",
+    "dark": true
+  },
+  "SkyChess Academy": {
+    "logo": "/brands/sky-chess.uz.jpeg",
+    "color": "#252525",
+    "dark": false
+  },
+  "SNR School": {
+    "logo": "/brands/snruz.uz.png",
+    "color": "#13cddd",
+    "dark": false
+  },
+  "Sonata": {
+    "logo": "/brands/sonataschool.uz.jpeg",
+    "color": "#323234",
+    "dark": false
+  },
+  "SoS Academy": {
+    "logo": "/brands/sosacademy.uz.png",
+    "color": "#1599e2",
+    "dark": false
+  },
+  "Tezkor Avto Maktab": {
+    "logo": "/brands/tezkoravtomaktab.uz.png",
+    "color": "#076aff",
+    "dark": false
+  },
+  "Thompson International School": {
+    "logo": "/brands/thompson.uz.webp",
+    "color": "#c32938",
+    "dark": false
+  },
+  "Times IT School": {
+    "logo": "/brands/times-it-school.uz.png",
+    "color": "#191785",
+    "dark": false
+  },
+  "Top Expert": {
+    "logo": "/brands/topexpert.uz.png",
+    "color": "#00bdaa",
+    "dark": false
+  },
+  "TT Club": {
+    "logo": "/brands/ttclub.uz.svg",
+    "color": "#8a222c",
+    "dark": false
+  },
+  "United IT Clubs": {
+    "logo": "/brands/uitc.uz.png",
+    "color": "#0080c9",
+    "dark": false
+  },
+  "UNLOCK Language Studio": {
+    "logo": "/brands/unlocklingua.com.png",
+    "color": "#73932e",
+    "dark": false
+  },
+  "Wepro": {
+    "logo": "/brands/wepro.uz.svg",
+    "color": "#181818",
+    "dark": false
+  },
+  "ZADE Academy": {
+    "logo": "/brands/zade.academy.svg",
+    "color": "#edcac1",
+    "dark": false
+  },
+  "Zaman Akademiyasi": {
+    "logo": "/brands/zamanarabic.uz.png",
+    "color": "#193334",
+    "dark": false
+  },
+  "Академия Hanyu": {
+    "logo": "/brands/hanyu-academy.uz.png",
+    "color": "#c21c23",
+    "dark": false
+  },
+  "Детская школа музыки и искусств №16": {
+    "logo": "/brands/16bmsm.uz.png",
+    "color": "#1c4883",
+    "dark": false
+  },
+  "Йога-спейс": {
+    "logo": "/brands/yogaspace.uz.webp",
+    "color": "#304b40",
+    "dark": true
+  },
+  "Савод": {
+    "logo": "/brands/savodmarkazi.uz.svg",
+    "color": "#22497d",
+    "dark": true
+  },
+  "Светофор": {
+    "logo": "/brands/avtomaktab-svetofor.uz.png",
+    "color": "#1c2825",
+    "dark": false
+  },
+  "СТАЛЬ · Академия": {
+    "logo": "/brands/stalsalon.uz.svg",
+    "color": "#181818",
+    "dark": false
+  },
+  "Сцена": {
+    "logo": "/brands/scena.uz.png",
+    "color": "#181818",
+    "dark": false
+  },
+  "Театр+": {
+    "logo": "/brands/theaterplus.uz.png",
+    "color": "#3265e1",
+    "dark": false
+  },
+  "Школа ораторского искусства": {
+    "logo": "/brands/orator.uz.png",
+    "color": "#00b8c2",
+    "dark": true
+  },
+  "Registon": {
+    "secondary": "#772808",
+    "accent": "#ffb476",
+    "pattern": "var(--rings)",
+    "angle": "122deg",
+    "logo": "/brands/rgn.uz.png",
+    "color": "#e45627",
+    "dark": false
+  },
+  "LogoStep": {
+    "logo": "/brands/logostep.uz.png",
+    "color": "#214273",
+    "dark": false
+  },
+  "Spartak Tashkent": {
+    "logo": "/brands/fcspartak.uz.png",
+    "color": "#df3830",
+    "dark": false
+  },
+  "Mohirdev": {
+    "logo": "/brands/mohirdev.jpg",
+    "color": "#419bf2",
+    "dark": false
+  },
+  "BePro IT Academy": {
+    "logo": "/brands/beproedu.jpg",
+    "color": "#39495e",
+    "dark": false
+  },
+  "IT STEP Academy": {
+    "logo": "/brands/itstep_tashkent.jpg",
+    "color": "#087acf",
+    "dark": false
+  },
+  "Корейский центр образования в Ташкенте": {
+    "logo": "/brands/tashkec_uz.jpg",
+    "color": "#214467",
+    "dark": false
+  },
+  "Language Vision": {
+    "logo": "/brands/langvis.jpg",
+    "color": "#212353",
+    "dark": false
+  },
+  "Узбекско-Японский центр": {
+    "logo": "/brands/ujc_uz.jpg",
+    "color": "#ed0b27",
+    "dark": false
+  },
+  "Tango Magia": {
+    "logo": "/brands/tangomagiatashkent.jpg",
+    "color": "#38040d",
+    "dark": false
+  },
+  "NextGen Academy": {
+    "logo": "/brands/nextgenacademyuz.jpg",
+    "color": "#101140",
+    "dark": false
+  }
+}

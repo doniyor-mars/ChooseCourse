@@ -1,0 +1,259 @@
+/* Layout and interaction refinements */
+.opening {position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--canvas);font-size:clamp(26px,4vw,46px);letter-spacing:-.055em;pointer-events:none}
+.opening .symbol {width:1.65em;height:1.65em;color:var(--primary)}
+/* Quiet surfaces, one violet control color, brand ink scoped to a school. */
+.app-layout .site-head .symbol {color:var(--primary);background:none;padding:0;box-shadow:none;border-radius:0}
+.app-layout .site-head .brand {font-weight:800;gap:7px}
+.app-layout .site-head nav a:last-child {background:var(--ink-strong);color:var(--canvas);border:0;border-radius:100px}
+.app-layout .site-head nav a:last-child:hover {background:var(--primary);color:var(--primary-on)}
+.site-head nav a[title] {position:relative}
+.app-layout .site-head {border:0;margin-bottom:10px;padding-block:18px}
+.app-layout .intro:not(.subcatalog),.night .app-layout .intro:not(.subcatalog){
+  border:0;box-shadow:none;background:linear-gradient(112deg,#edecff 8%,#e5e2ff 61%,#d9dcff 100%);
+  border-radius:28px;padding:clamp(28px,3.4vw,52px);isolation:isolate
+}
+.night .app-layout .intro:not(.subcatalog){background:linear-gradient(110deg,#292935,#323048 67%,#413b60)}
+.app-layout .intro .study-scene{position:absolute;right:0;top:45%;width:40%;height:96%;object-fit:contain;transform:translateY(-50%);pointer-events:none;z-index:0}
+.app-layout .intro:not(.subcatalog) h1.ts-title{max-width:13ch;line-height:1.03;font-weight:800;font-size:clamp(44px,4.65vw,72px);letter-spacing:-.057em}
+.app-layout .intro>p:not([role]){font-size:clamp(15px,1.18vw,18px);max-width:46ch;line-height:1.55;color:#535168}
+.night .app-layout .intro>p:not([role]){color:#cccada}
+.app-layout .intro .finder{max-width:100%;border:1px solid var(--line);margin:24px 0 0;box-shadow:0 6px 18px #2421570d;border-radius:17px;padding:7px;gap:0}
+.app-layout .intro .finder:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent)}
+.app-layout .intro .finder .primary{border-radius:12px;min-height:50px}
+:root .app-layout .page-frame :is(button,a).primary{color:var(--primary-on);background-color:var(--primary);border-color:var(--primary)}
+@media (hover:hover) and (pointer:fine){
+  :root .app-layout .page-frame :is(button,a).primary:not(:disabled):hover{background-color:var(--primary-hover);border-color:var(--primary-hover)}
+}
+.app-layout .intro.subcatalog {background:var(--surface);padding:24px;box-shadow:none}
+.app-layout .intro.subcatalog .finder{margin-top:12px}
+.app-layout .finder svg{color:var(--muted)}
+.app-layout .finder>div{padding-inline:12px}
+.app-layout .finder>div+div{border-radius:0}
+.app-layout .finder :is(input,select){min-width:0;font-size:15px}
+@media(min-width:1100px) {
+  .app-layout .intro:not(.subcatalog) .finder{width:69%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.85fr) auto}
+  .app-layout .intro .finder .primary{padding-inline:20px}
+  .app-layout .intro .finder>div{gap:7px;padding-inline:10px}
+  .app-layout .intro .study-scene{right:-1.5%;width:35%;top:48%}
+  .app-layout .site-head .brand {font-size:1.47rem}
+}
+.app-layout .topics{gap:6px;margin-block:12px;border:0}
+.app-layout .topics button{padding:12px 6px;font-size:14px;justify-content:flex-start;border-radius:14px}
+.app-layout .topics button svg{background:var(--primary-soft);color:var(--primary)}
+.app-layout .topics button:nth-child(3n+2) svg{background:#d8f5ee;color:#146e63}
+.app-layout .topics button:nth-child(3n+3) svg{background:#fff0d5;color:#995415}
+.night .app-layout .topics button:nth-child(3n+2) svg{background:#21413e;color:#9bede0}
+.night .app-layout .topics button:nth-child(3n+3) svg{background:#493a2a;color:#ffd49b}
+.app-layout .topics button[aria-pressed=true] svg{color:var(--primary-on);background:var(--primary)}
+.app-layout .local-tools.row{border-block:1px solid var(--line);padding:12px 0;margin:0 0 24px}
+.app-layout :is(.panel,.course,.school-card){box-shadow:none}
+.app-layout .course{border-radius:19px;padding:16px;gap:9px}
+.app-layout .course .artwork{border-radius:15px 15px 0 0;margin:-16px -16px 4px;height:132px}
+.app-layout .course h3 {font-size:1.18rem;letter-spacing:-.035em;line-height:1.24}
+.app-layout .course .tools button,.app-layout .school-card .heart{background:var(--surface);color:var(--ink);box-shadow:var(--elevation);width:38px;height:38px;border-radius:50%}
+.app-layout .heart[aria-pressed=true]{background:var(--primary-soft);color:var(--primary)}
+.app-layout .card-bottom{border-top:1px solid var(--line);padding-top:14px}
+.app-layout .card-price{font-size:1.04rem;color:var(--ink-strong)}
+.app-layout .group-by button[aria-pressed=true]{color:var(--primary-on);background:var(--primary)}
+.app-layout .group-by button,.app-layout .switch-view button{min-height:38px}
+.app-layout .group-by,.app-layout .switch-view{gap:4px}
+.app-layout :is(.work aside,.compare-form,.assistant-page form,.auth,.filters) label{font-weight:650}
+.app-layout .work aside [aria-current],.app-layout .work aside [aria-pressed=true]{background:var(--primary-soft);color:var(--primary)}
+.app-layout .work aside :is(a,button){min-height:42px}
+.app-layout .work .metrics .panel{border-top:3px solid var(--primary)}
+.app-layout :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--primary)}
+.app-layout input[type=date]{font-variant-numeric:tabular-nums}
+.app-layout .auth.panel:has(h1){border:1px solid var(--line);border-radius:26px;box-shadow:var(--float);padding:clamp(20px,3vw,36px);gap:14px}
+.app-layout .auth h1{font-size:2rem}
+.app-layout .auth .code-link{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+.app-layout .auth .code-form input[name=otp]{font-size:1.4rem;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;height:58px}
+.code-form strong{overflow-wrap:anywhere}
+.app-layout .assistant-page:not(:has(.bubble)){max-width:860px;margin:clamp(24px,6vh,72px) auto;gap:20px}
+.app-layout .assistant-page form{border-radius:24px;box-shadow:var(--elevation);padding:18px;border-color:var(--line-strong)}
+.app-layout .assistant-page form:focus-within{border-color:var(--primary)}
+.app-layout .assistant-page form textarea{border:0;background:transparent;box-shadow:none;min-height:108px;font-size:1.1rem}
+.app-layout .assistant-page .prompt-list button{font-weight:600;min-height:46px}
+.app-layout .assistant-page .bubble{width:fit-content;max-width:85%;margin-left:auto;background:var(--soft);color:var(--ink);border-radius:20px 20px 4px 20px}
+.ai-advice{border-inline-start:3px solid var(--primary);padding:6px 18px;max-width:74ch;line-height:1.65;font-size:1.06rem}
+.app-layout .compare-page .panel{padding:clamp(14px,2vw,28px)}
+.app-layout .compare-scroll{border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.app-layout .compare-scroll :is(th,td){padding:14px}
+.app-layout .compare-scroll th{background:var(--surface-subtle);color:var(--ink)}
+.app-layout .compare-scroll .good{background:var(--success-soft);color:var(--success)}
+.app-layout dialog::backdrop{background:#09091475;backdrop-filter:none}
+.app-layout .toast{background:var(--ink-strong);color:var(--canvas);padding:15px 22px}
+.night .app-layout [role=alert]:not(:empty){background:var(--danger-soft);color:var(--danger)}
+@supports (appearance:base-select){
+  .app-layout select:not([multiple]),.app-layout select:not([multiple])::picker(select){appearance:base-select;background-image:none}
+  .app-layout select::picker(select){color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--float);padding:6px;max-block-size:min(52dvh,400px);max-inline-size:min(440px,94vw);margin-block:5px;transform-origin:top center}
+  .app-layout select::picker-icon{color:var(--muted);transition:transform 160ms var(--ease-out)}
+  .app-layout select:open::picker-icon{transform:rotate(180deg)}
+  .app-layout select option{padding:10px 12px;min-height:42px;border-radius:9px;white-space:normal;overflow-wrap:anywhere;font-size:15px;cursor:pointer}
+  .app-layout select option::checkmark{order:1;margin-left:auto;color:var(--primary)}
+  .app-layout select option:is(:hover,:focus-visible){background:var(--surface-subtle)}
+  .app-layout select option:checked{background:var(--primary-soft);color:var(--primary);font-weight:750}
+  .app-layout select option:disabled{opacity:.55;cursor:default}
+  .app-layout select:not([multiple]){align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;gap:5px}
+  .app-layout .site-head nav select{width:64px}
+}
+@media(max-width:1099px){
+  .app-layout .intro .study-scene{top:32%;width:39%;height:65%}
+  .app-layout .intro>p:not([role]){max-width:57%}
+}
+@media(max-width:760px){
+  .app-layout .site-head{padding:12px 0}
+  .app-layout .site-head nav :is(button,select,a:last-child){min-height:40px}
+  .app-layout .intro:not(.subcatalog),.night .app-layout .intro:not(.subcatalog),.app-layout .intro.subcatalog{padding:20px 14px 14px;border-radius:20px}
+  .app-layout .intro:not(.subcatalog) h1.ts-title{font-size:clamp(26px,6.8vw,39px);max-width:64%;text-wrap:balance}
+  .app-layout .intro>p:not([role]){font-size:14px;max-width:100%;margin-top:18px}
+  .app-layout .intro .study-scene{width:42%;height:38%;right:-3%;top:16%}
+  .app-layout .intro .finder{margin-top:14px;gap:4px;padding:5px}
+  .app-layout .intro .finder>div{padding:0 6px;gap:5px}
+  .app-layout .intro .finder :is(input,select){font-size:16px}
+  .app-layout .topics button{font-size:13px;min-height:46px}
+  .app-layout .local-tools.row{gap:10px}
+  .app-layout .group-by button,.app-layout .switch-view button{min-height:44px}
+  .app-layout .compare-page .compare-scroll :is(th,td){padding:10px}
+  .app-layout .assistant-page form{padding:12px}
+  .app-layout .course .tools button{width:42px;height:42px}
+}
+/* The original logo remains unfiltered. The surrounding surface carries the palette. */
+.app-layout .cc-mark:empty{display:none}
+.app-layout .cc-mark:has(img){background:white;border-radius:9px;width:54px;height:36px;box-shadow:0 0 0 1px var(--line)}
+.app-layout .cc-mark img,.course-preview h2 img{object-fit:contain;background:white;padding:4px}
+.app-layout img[data-inverse=true]{background:color-mix(in srgb,var(--school,#212334) 38%,#15151a)}
+.app-layout .school-card {padding:15px;border-radius:20px;gap:10px;position:relative;overflow:hidden}
+.app-layout .school-card>.row{margin:0;order:0}
+.app-layout .school-card>a.brand-cover,.app-layout .brand-banner{
+ display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,80px);border-radius:14px;
+ height:152px;background:color-mix(in srgb,var(--school,var(--primary)) 12%,var(--surface));padding:22px;
+}
+.app-layout .school-card .brand-cover{margin:-7px -7px 5px}
+.app-layout .school-card .brand-cover img,.app-layout .brand-banner img {
+  width:60%;height:86%;padding:12px 16px;background:white;border-radius:15px;object-fit:contain;box-shadow:0 6px 20px #1114270d
+}
+.app-layout .brand-cover img[data-inverse=true]{background:color-mix(in srgb,var(--school,#252538) 42%,#15151a)}
+.app-layout .school-card .center-name{font-size:1.15rem;letter-spacing:-.035em;color:var(--ink-strong);font-weight:750}
+.app-layout .school-card .center-name::after{content:"";position:absolute;inset:0;z-index:1}
+.app-layout .school-card .heart{z-index:2;top:16px;right:16px}
+.app-layout .school-card .heart:first-of-type{right:60px}
+.app-layout .school-text{font-weight:800;font-size:clamp(17px,1.25vw,24px);line-height:1.15;letter-spacing:-.04em;color:var(--ink);overflow-wrap:anywhere;text-align:center}
+.app-layout .school-card .school-text{margin-top:32px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.app-layout .brand-banner{view-transition-name:school;height:clamp(178px,18vw,260px);border-radius:22px}
+.app-layout .brand-banner img{width:min(40%,380px);padding:22px}
+.app-layout .brand-banner .school-text{font-size:clamp(22px,2vw,32px);max-width:55%}
+.app-layout .brand-banner>div{display:grid;color:var(--muted);gap:5px}
+.app-layout .brand-banner strong{font-weight:780;font-size:clamp(28px,4vw,58px);color:var(--ink-strong);line-height:1.1}
+.app-layout :is(.detail, .course-preview,main.panel)[style*="--school"] {
+  --primary:color-mix(in srgb,var(--school) 55%,#15151b);
+  --primary-on:white;--primary-soft:color-mix(in srgb,var(--school) 12%,var(--surface));--info:var(--primary)
+}
+.night .app-layout :is(.detail, .course-preview,main.panel)[style*="--school"] {--primary:color-mix(in srgb,var(--school) 48%,white);--primary-on:#141416}
+.app-layout .detail>.row:has(h1){gap:16px;flex-wrap:wrap}
+.app-layout .detail>.row h1{margin-right:auto}
+.course-preview{view-transition-name:course-preview;border-top:4px solid var(--school,var(--primary))}
+.course-preview h2 a{display:flex;gap:12px;align-items:center}
+.course-preview h2 img{width:74px;height:56px;border-radius:10px}
+.app-layout .course .school{color:var(--ink);font-weight:700}
+.app-layout .course .school:hover{color:var(--primary)}
+@media(max-width:640px){
+ .app-layout .brand-banner{flex-wrap:wrap;height:auto;gap:12px 32px;padding:18px}
+ .app-layout .brand-banner img{width:82%;height:98px;padding:12px}
+ .app-layout .brand-banner .school-text{max-width:100%;width:100%}
+ .app-layout .brand-banner>div{display:flex;align-items:center;gap:7px;font-size:14px}
+ .app-layout .brand-banner strong{font-size:22px}
+}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-group(*){animation-duration:280ms;animation-timing-function:var(--ease-out)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:220ms}
+  .page-frame{animation:cc-fade var(--dur-ui) var(--ease-out)}
+  .app-layout .intro,.app-layout .intro.is-visible,.app-layout .sortbar{animation:none}
+  .app-layout .intro .study-scene{animation:unfold 500ms var(--ease-out) both}
+  @keyframes unfold{from{opacity:0;transform:translateY(-44%) rotate(3deg)}}
+  .app-layout select::picker(select){transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out),display 160ms allow-discrete,overlay 160ms allow-discrete}
+  .app-layout select:not(:open)::picker(select){opacity:0;transform:scale(.97)}
+  .app-layout select:open::picker(select){opacity:1;transform:scale(1)}
+  .app-layout .toast{animation:none;transition:opacity 220ms var(--ease-out),translate 220ms var(--ease-out)}
+  @starting-style {
+    .app-layout select:open::picker(select){opacity:0;transform:scale(.97)}
+    .app-layout .toast{opacity:0;translate:0 10px}
+  }
+  .app-layout .course-preview[open]{animation:cc-fade 200ms var(--ease-out)}
+  .app-layout .directory-grid>.school-card:nth-child(-n+6){animation:cc-rise 250ms var(--ease-out) backwards}
+  .app-layout .directory-grid>.school-card:nth-child(2){animation-delay:45ms}
+  .app-layout .directory-grid>.school-card:nth-child(3){animation-delay:80ms}
+  .app-layout .directory-grid>.school-card:nth-child(n+4){animation-delay:115ms}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .app-layout .school-card img{transition:transform 220ms var(--ease-out)}
+ .app-layout .school-card:hover img{transform:scale(1.04)}
+ .app-layout .school-card:hover{border-color:color-mix(in srgb,var(--school,var(--primary)) 46%,var(--line))}
+}
+@supports (appearance:base-select) {
+  .app-layout select:not([multiple]):not([hidden]){display:inline-flex;align-items:center;justify-content:space-between}
+  .app-layout select::picker-icon{font-size:12px;flex-shrink:0;margin-inline-start:auto}
+}
+.app-layout .switch-view .action[aria-pressed=true]{background:var(--surface);color:var(--primary);box-shadow:0 1px 5px #16162b21}
+.app-layout .switch-view .action:not([aria-pressed=true]){background:transparent;color:var(--muted);border-color:transparent}
+.app-layout .group-by button[aria-pressed=true],:root.night .app-layout .group-by button[aria-pressed=true]{background:var(--ink-strong);color:var(--canvas);border-color:transparent}
+.app-layout .auth.panel .code-link{justify-content:center;text-align:center}
+.app-layout .school-card .brand-cover img{width:85%;height:78%;padding:9px 12px;margin-top:20px}
+.app-layout .school-card>a.brand-cover{padding-inline:12px}
+@media(min-width:1100px) {
+ .app-layout .topics{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+ .app-layout .topics button{padding-inline:3px;font-size:clamp(12px,1vw,14px);white-space:normal;min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:1099px){
+ .app-layout .topics {display:flex;flex-wrap:nowrap;gap:7px;overflow:auto;scrollbar-width:none}
+ .app-layout .topics button,.app-layout .topics button:nth-child(n+4):not(:last-child){
+   display:flex;flex:none;flex-direction:row;gap:7px;white-space:nowrap;padding:7px 12px;background:var(--surface);
+   border:1px solid var(--line);align-items:center;justify-content:center;text-align:left;font-size:14px
+ }
+ .app-layout .topics button:last-child{order:-1}
+ .app-layout .topics button svg{width:26px;height:26px;padding:4px}
+}
+@media(max-width:520px) {
+ .app-layout .intro .study-scene{width:40%;right:-2%;top:15%;height:34%}
+ .app-layout .intro>p:not([role]){margin-top:23px}
+ .app-layout .sortbar{gap:12px}
+ .app-layout .switch-view{width:100%}
+ .app-layout .switch-view .action{flex:1;justify-content:center}
+ .app-layout .site-head nav a:nth-of-type(5)>span:not(.mobile-label){font-size:0}
+}
+@media (max-width:520px) {
+ .site-head nav a[href="/profile"] .account-label{display:none}
+ .app-layout .site-head nav a[href="/profile"]{padding:10px}
+ .app-layout .site-head nav a[href="/profile"] svg{display:block}
+ .app-layout .site-head nav select{width:49px}
+}
+@media (max-width:370px) {
+ .app-layout .site-head nav a[href="/auth"] .account-label{display:none}
+ .app-layout .site-head nav a[href="/auth"] svg{display:block}
+ .app-layout .site-head nav a[href="/auth"]{padding:9px}
+ .app-layout .site-head .brand{font-size:1rem}
+}
+.app-layout .site-head nav a:last-child .account-label{color:inherit}
+.app-layout .site-head nav a:last-child svg{color:inherit}
+.app-layout .course .school:hover{background:var(--primary-soft)}
+.app-layout .site-head nav a[href="/auth"] .account-label{line-height:1.25}
+@media(min-width:371px) and (max-width:520px){
+ .app-layout .site-head nav a[href="/auth"] .account-label{display:inline}
+ .app-layout .site-head nav a[href="/auth"] {padding-inline:10px}
+}
+@media(max-width:1099px){
+ .app-layout .topics button:last-child{flex-direction:row;white-space:nowrap;padding-inline:12px}
+}
+.app-layout .directory-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:20px}
+.app-layout .directory-grid .school-card {padding-bottom:54px}
+.app-layout .directory-grid .center-more{position:absolute;inset:auto 16px 12px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:9px;font-size:14px;color:var(--muted);letter-spacing:0}
+.center-more span{font-size:20px;line-height:1}
+.app-layout .brand-banner{background:linear-gradient(110deg,var(--surface),color-mix(in srgb,var(--school,var(--primary)) 22%,var(--surface)));border-bottom:3px solid var(--school,var(--line))}
+.app-layout .brand-banner strong{color:var(--primary)}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-group(school),::view-transition-group(course-preview){animation-duration:var(--dur-modal);animation-timing-function:var(--ease-drawer,cubic-bezier(.32,.72,0,1))}
+  ::view-transition-image-pair(school),::view-transition-image-pair(course-preview){overflow:clip;border-radius:18px}
+  .detail .brand-banner>div{animation:cc-rise 220ms var(--ease-out) backwards;animation-delay:140ms}
+  .detail .brand-banner>div:last-child{animation-delay:190ms}
+  .center-more span{transition:transform 160ms var(--ease-out)}
+  @media (hover:hover) and (pointer:fine){.school-card:hover .center-more span{transform:translate(2px,-2px)}}
+}

@@ -1,0 +1,325 @@
+body {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --card: white;
+  --line: var(--line);
+  --accent: var(--primary);
+  --soft: var(--soft);
+  --ink: var(--ink);
+}
+.site-head,
+.site-head nav,
+.site-head a,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.site-head {
+  padding: 1.15rem 0;
+  justify-content: space-between;
+}
+.site-head nav {
+  font-size: 0.92rem;
+  font-weight: 600;
+  gap: 1.15rem;
+}
+.site-head nav svg {
+  width: 19px;
+  height: 19px;
+}
+.site-head a {
+  gap: 0.38rem;
+}
+.brand {
+  font-size: 1.33rem;
+  letter-spacing: -0.04em;
+  font-weight: 750;
+}
+.site-head a:hover,
+main a:hover,
+.work button:not(.primary):hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.site-head :is(a, button, select) {
+  min-height: 38px;
+}
+main,
+section,
+article,
+aside,
+form,
+label,
+.row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h1:not([class*='text-']) {
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  font-weight: 740;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+h2:not([class*='text-']) {
+  font-weight: 680;
+  font-size: 1.15rem;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.panel,
+article {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  box-shadow: 0 4px 20px var(--ink);
+}
+article {
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+article:hover {
+  box-shadow: 0 9px 28px var(--ink);
+  border-color: var(--line-strong);
+}
+.primary,
+.ai-link,
+.compare-bar,
+.toast {
+  background: var(--primary);
+  color: var(--primary-on);
+  border-radius: 14px;
+  font-weight: 600;
+  padding: 0.72rem 1.1rem;
+  line-height: 1.4;
+}
+.primary:hover {
+  background: var(--primary-hover);
+}
+.heart {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft);
+  width: 38px;
+  height: 38px;
+  transition: transform 0.2s;
+}
+.heart[aria-pressed='true'] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.heart:hover {
+  transform: scale(1.1);
+}
+.ai-link,
+.compare-bar,
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  z-index: 40;
+  box-shadow: 0 8px 24px var(--ink);
+}
+.ai-link {
+  right: 1rem;
+  border-radius: 999px;
+}
+.compare-bar {
+  left: 1rem;
+}
+.toast {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 5rem;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+  z-index: 110;
+}
+body:has(.map-shell) :is(.ai-link, .compare-bar) {
+  display: none;
+}
+.work {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.work aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.work aside :is(a, button, b) {
+  text-align: left;
+  padding: 0.54rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.93rem;
+}
+.work aside [aria-current],
+.work aside a:hover,
+.good,
+.bubble {
+  background: var(--soft);
+  color: var(--accent);
+}
+.bubble {
+  padding: 1rem;
+  border-radius: 18px;
+  align-self: flex-end;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1rem;
+}
+.stack :is(input:not([type='checkbox']), select, textarea),
+.work select,
+.site-head select {
+  background: var(--card);
+  color: var(--ink);
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+.stack label :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+.stack textarea {
+  min-height: 95px;
+}
+.stack label {
+  font-size: 0.91rem;
+  font-weight: 550;
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.scroll {
+  max-width: 100%;
+  overflow: auto;
+  border-radius: 14px;
+  max-height: 72vh;
+}
+table {
+  width: 100%;
+  font-size: 0.9rem;
+  text-align: left;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--card);
+}
+th,
+td {
+  padding: 0.8rem;
+  min-width: 130px;
+  max-width: 380px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+th {
+  background: var(--soft);
+}
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+tbody th {
+  position: sticky;
+  left: 0;
+}
+.bar {
+  height: 9px;
+  border-radius: 9px;
+  background: var(--success);
+  margin-top: 0.4rem;
+}
+.sheet-form {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 110;
+  overflow: auto;
+  max-height: 90dvh;
+  width: min(470px, 94vw);
+  box-shadow: 0 0 0 100vmax var(--ink);
+}
+.night {
+  color-scheme: dark;
+  --card: var(--surface);
+  --line: var(--line);
+  --accent: var(--ink);
+  --ink: var(--ink);
+  --soft: var(--soft);
+}
+.night body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.night
+  :is(.action, .message, .map-shell, dialog, .bg-white, .catalog input, .catalog select, .catalog aside) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.night :is(.text-teal-800, .text-teal-700, [class*='text-[var(--muted)]']) {
+  color: var(--muted);
+}
+.night :is(button[class*='bg-[#d'], .sheet button[class*='bg-teal']) {
+  color: var(--ink);
+}
+@media (max-width: 800px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .site-head nav {
+    gap: 0.6rem;
+    font-size: 0.85rem;
+  }
+  .site-head nav a {
+    font-size: 0.85rem;
+  }
+  .site-head {
+    padding: 1rem 0;
+    gap: 0.45rem;
+  }
+  .sheet-form {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
