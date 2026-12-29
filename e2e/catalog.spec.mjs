@@ -1,3 +1,11 @@
+async function openFilters(page) {
+  await page.getByRole('button',{name:'Показать фильтры'}).click()
+  await expect(page.locator('.filter-sheet')).toBeVisible()
+}
+async function applyFilters(page) {
+  await page.locator('.filter-sheet footer button').click()
+  await expect(page.locator('.filter-sheet')).toHaveCount(0)
+}
 import { test, expect } from './offline.mjs'
 import { catalogData } from './catalog-data.mjs'
 let data
@@ -25,6 +33,7 @@ test('Восемь курсов и фильтры', async ({ page }) => {
   const reset = () => page.getByText('Сбросить всё', { exact: true }).click()
   await expect(cards).toHaveCount(8)
   await expect(cards.last()).toHaveText('English online')
+  await openFilters(page)
   await choose('Район', { label: 'Чиланзар' })
   await expect(cards).toHaveText(['General English', 'IELTS 6.5'])
   await reset()
@@ -42,18 +51,22 @@ test('Восемь курсов и фильтры', async ({ page }) => {
   await choose('Формат', 'online')
   await expect(cards).toHaveText(['Frontend', 'English online'])
   await reset()
+  await applyFilters(page)
   await choose('Сортировка', 'cheap')
   await expect(cards.first()).toHaveText('English online')
   await choose('Сортировка', 'expensive')
   await expect(cards.first()).toHaveText('Категория B')
+  await openFilters(page)
   await choose('Категория', { label: 'Языки' })
   await expect(cards).toHaveCount(4)
   await choose('Категория', { label: '— Английский' })
   await choose('Возраст', 'adults')
   await choose('Рейтинг', '4.5')
   await expect(cards).toHaveCount(2)
+  await applyFilters(page)
   await page.getByLabel('Поиск по каталогу').fill('ielts')
   await expect(cards).toHaveText(['IELTS 6.5'])
+  await openFilters(page)
   await reset()
   await expect(cards).toHaveCount(8)
 })
@@ -121,7 +134,7 @@ test('История, URL, мобильные фильтры и размеры',
   await expect(cards).toHaveCount(8)
   for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 })
-    if (width === 320) await page.getByText('Показать фильтры').click()
+    if(width===320){await openFilters(page);await applyFilters(page)}
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
       String(width),
@@ -130,8 +143,10 @@ test('История, URL, мобильные фильтры и размеры',
   await page.getByLabel('Поиск по каталогу').fill('English')
   await page.getByText('Найти', { exact: true }).click()
   await expect(page).toHaveURL(/search=English/)
+  await openFilters(page)
   await page.getByRole('combobox', { name: 'Формат' }).selectOption('online')
   await expect(cards).toHaveCount(1)
+  await applyFilters(page)
   await page.goBack()
   // English совпадает также с названием центра English Hub у курса IELTS.
   await expect(cards.locator('h3')).toHaveText([
@@ -169,12 +184,16 @@ test('Нет доступа к геолокации, город, история 
   await page.goto('/')
   await page.getByText('Моё местоположение', { exact: true }).click()
   await expect(page.getByText(/запрещён/)).toBeVisible()
+  await openFilters(page)
   await page.getByRole('combobox', { name: 'Район', exact: true }).selectOption({ label: 'Чиланзар' })
+  await applyFilters(page)
   await page.locator('.city summary').click()
   await page.getByRole('button', { name: 'Все города' }).click()
   await page.reload()
   await expect(page.locator('.city summary')).toContainText('Все города')
+  await openFilters(page)
   await expect(page.getByRole('combobox', { name: 'Район', exact: true })).toHaveValue('')
+  await applyFilters(page)
   const search = page.getByLabel('Поиск по каталогу')
   await search.fill('eng')
   await search.fill('test miss')
@@ -264,15 +283,20 @@ test('Смена города, сброс района, кластер и сов
   await page.route('https://maps.geoapify.com/**', (r) => r.abort())
   await page.goto('/')
   const district = page.getByRole('combobox', { name: 'Район', exact: true })
+  await openFilters(page)
   await district.selectOption({ label: 'Чиланзар' })
+  await applyFilters(page)
   await page.locator('.city summary').click()
   await page.getByLabel('Поиск города').fill('тест')
   await page.getByRole('button', { name: 'Тестовый город' }).click()
+  await openFilters(page)
   await expect(district).toHaveValue('')
   await expect(district.locator('option')).toHaveCount(2)
+  await applyFilters(page)
   await page.getByText('Список + карта', { exact: true }).click()
   await expect(page.locator('.marker-cluster').first()).toBeVisible()
   await expect(page.locator('article')).toHaveCount(3)
+  await openFilters(page)
   await page.getByRole('combobox', { name: 'Формат' }).selectOption('online')
   await expect(page.locator('.marker-cluster')).toHaveCount(0)
   await expect(page.locator('article')).toHaveCount(2)
@@ -282,6 +306,7 @@ test('Без интернета фильтры работают с загруж�
   await expect(page.locator('article')).toHaveCount(8)
   await context.setOffline(true)
   await expect(page.getByText(/Нет интернета/)).toBeVisible()
+  await openFilters(page)
   await page.getByRole('combobox', { name: 'Формат' }).selectOption('online')
   await expect(page.locator('article')).toHaveCount(2)
   await context.setOffline(false)
@@ -291,6 +316,7 @@ test('Без интернета фильтры работают с загруж�
 test('Пробелы в UZS и восстановление после ошибки', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('article')).toHaveCount(8)
+  await openFilters(page)
   const min = page.getByLabel('Цена от', { exact: true })
   const max = page.getByLabel('Цена до', { exact: true })
   await min.fill('300 000')
@@ -303,6 +329,7 @@ test('Пробелы в UZS и восстановление после ошиб�
   await min.fill('300000')
   await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(min).toHaveValue('300 000')
+  await applyFilters(page)
   await page.getByLabel('Поиск по каталогу').fill('Ingliz tili')
   await expect(page.locator('article h3').filter({ hasText: 'General English' })).toBeVisible()
 })

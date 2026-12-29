@@ -24,6 +24,7 @@ import Reviews from '../components/Reviews'
 import { HeartButton } from '../components/Save'
 import Home from './Home'
 
+const Schools = lazy(() => import('./Schools'))
 const CenterMap = lazy(() => import('../components/CenterMap'))
 function Missing() {
   return (
@@ -72,6 +73,8 @@ export default function Public({ type }) {
         })
     }
   }, [type, key, query.data, loading, user, profile])
+  if(type==='centers' && !key && params.get('view')==='schools')
+    return <Suspense fallback={<main aria-busy="true" className="stack"><progress/></main>}><Schools/></Suspense>
   if (query.isError || centers.isError)
     return (
       <main role="alert" className="message">
@@ -141,7 +144,7 @@ export default function Public({ type }) {
     return (
       <main className="stack centers-page">
         <Seo name={tr('Центры')} />
-        <h1>{tr('Центры')}</h1>
+        <div className="row"><h1>{tr('Центры')}</h1><Link className="action" to="?view=schools">{tr('Школы')} ↗</Link></div>
         <label>{tr('Название или адрес')}<input className="subject-find" type="search" value={needle} onChange={e=>{filterDirectory(e.target.value)}}/></label>
         <p role="status">{tr('Центры')} · {filtered.length}</p>
         {!filtered.length && tr('Нет данных')}

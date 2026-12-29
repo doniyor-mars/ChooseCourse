@@ -1,3 +1,5 @@
+import './opening.css'
+import { Globe, Atom, PencilRuler, GraduationCap } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 
@@ -25,19 +27,19 @@ export function Opening() {
     try { sessionStorage.setItem('cc-opening-v2','1'); localStorage.setItem('cc-opened', '1') } catch { /* storage disabled */ }
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const logo = intro.querySelector('.symbol')
-      const destination = document.querySelector('.brand .symbol')?.getBoundingClientRect()
-      const start = logo.getBoundingClientRect()
-      gsap.timeline({ onComplete: close, defaults: { ease: 'power3.out' } })
-        .fromTo(intro.querySelector('.light'),{scale:.3,opacity:0},{scale:1,opacity:1,duration:.52},0)
-        .from(logo.querySelectorAll('path'), {y: 9, rotation: -12, transformOrigin:'center bottom', autoAlpha:0, duration:.32, stagger:.06},0)
-        .from(intro.querySelector('b'), { x: -12, autoAlpha: 0, duration: .25 }, .15)
-        .to(intro.querySelector('b'), {autoAlpha:0, duration:.18}, .48)
-        .to(logo, { x:(destination?.x ?? start.x)-start.x, y:(destination?.y ?? start.y)-start.y,
-          scale:(destination?.width || 38)/start.width, transformOrigin:'left top', ease:'power3.inOut', duration:.45 }, .48)
-        .to(intro, {autoAlpha:0,duration:.25},.74)
+      const book = intro.querySelector('.folio')
+      const leaves = intro.querySelectorAll('.turn')
+      gsap.timeline({onComplete:close, defaults:{ease:'power2.inOut'}})
+        .fromTo(book,{xPercent:-25,rotationX:24,rotationZ:-12,scale:.68,opacity:0},
+          {rotationX:10,rotationZ:-4,scale:1,opacity:1,duration:.72,ease:'power3.out'})
+        .to(book,{xPercent:0,rotationZ:0,rotationX:4,duration:1},.7)
+        .to(leaves,{rotationY:-180,stagger:.51,duration:.94},.68)
+        .set(leaves,{zIndex:i=>i+6,stagger:.51},1.15)
+        .from(intro.querySelector('.imprint'),{opacity:0,y:8,duration:.48},3.1)
+        .to(book,{scale:5,rotationX:0,xPercent:-125,duration:1,ease:'power3.in'},3.6)
+        .to(intro,{opacity:0,duration:.56},4.04)
     })
-    const timeout = setTimeout(close, 1300)
+    const timeout = setTimeout(close, 5000)
     window.addEventListener('keydown', close)
     window.addEventListener('pointerdown', close)
     return () => {
@@ -47,5 +49,14 @@ export function Opening() {
       window.removeEventListener('pointerdown', close)
     }
   }, [visible])
-  return visible ? <div ref={layer} className="opening" aria-hidden="true"><i className="light"/><SymbolBook/><b>ChooseCourse</b></div> : null
+  return visible ? <div ref={layer} className="opening" aria-hidden="true"><div className="folio">
+    <div className="leaf endpaper"><div className="imprint"><SymbolBook/><b>ChooseCourse</b></div></div>
+    {[null, PencilRuler, Atom, Globe, GraduationCap].map((Icon,i)=>
+      <div key={i} className="leaf turn" style={{zIndex:5-i,'--depth':(5-i)*.8+'px'}}>
+        <div className={Icon?'recto':'recto binding'}>
+          {Icon ? <><Icon strokeWidth={1.2}/><i/><small>0{i}</small></> : <><SymbolBook/><b>ChooseCourse</b></>}
+        </div>
+        <div className="verso"><i/><i/></div>
+      </div>)}
+  </div></div> : null
 }

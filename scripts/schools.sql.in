@@ -1,0 +1,26 @@
+-- Numbered general schools are not course providers. Keep their registry separate.
+create table public.school_registry (
+ id integer primary key check(id>0),
+ region text not null,
+ district text not null,
+ district_id integer not null,
+ school_number integer not null check(school_number>0),
+ name text not null check(length(name)>0),
+ source_url text not null,
+ unique(region,district,school_number),
+ unique(district_id,school_number)
+);
+alter table public.school_registry enable row level security;
+revoke all on public.school_registry from public, anon, authenticated;
+grant select on public.school_registry to anon, authenticated;
+create policy public_read on public.school_registry for select to anon,authenticated using(true);
+insert into public.school_registry(id,region,district,district_id,school_number,name,source_url)
+select (s->>0)::integer,d->>0,d->>1,(d->>2)::integer,(s->>1)::integer,s->>2,
+ 'https://oo.uzedu.uz/List/MaktabList?TumanID='||(d->>2)
+from jsonb_array_elements($registry$REGISTRY_JSON$registry$::jsonb) d,
+ lateral jsonb_array_elements(d->3) s;
+do $$ begin
+ if (select count(*) from public.school_registry) <> EXPECTED_COUNT then raise exception 'School count mismatch'; end if;
+end $$;
+insert into cc.migrations(version,checksum) values ('044','0000000000000000000000000000000000000000000000000000000000000000');
+commit;

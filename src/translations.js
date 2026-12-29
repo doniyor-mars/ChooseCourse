@@ -1,4 +1,6 @@
 export default {
+  'Школы': ['Schools', 'Maktablar'],
+  'Сбросить': ['Reset', 'Tiklash'],
  "Сервис входа не настроен на шестизначные коды. Обратитесь в поддержку.":["Sign-in is not configured for six-digit codes. Contact support.","Kirish xizmati olti xonali kodlar uchun sozlanmagan. Yordam xizmatiga murojaat qiling."],
  "Код отправлен.":["Code sent.","Kod yuborildi."],
  "Не удалось отправить код. Попробуйте позже.":["Could not send the code. Try later.","Kod yuborilmadi. Keyinroq urinib ko‘ring."],

@@ -1,3 +1,4 @@
+import {m} from 'motion/react'
 import { tr } from '../i18n.js'
 import { Heart, Scale } from 'lucide-react'
 import { useLibrary } from '../lib/library'
@@ -8,14 +9,14 @@ export function HeartButton({ type = 'course', id }) {
   const active = favorites.includes(key)
   if (!id) return null
   return (
-    <button
+    <m.button whileTap={{scale:.87}} transition={{type:"spring",stiffness:460,damping:24}}
       className="heart"
       aria-label={active ? tr('Из избранного убрать') : tr('В избранное')}
       aria-pressed={active}
       onClick={() => change('favorites', active ? favorites.filter((x) => x !== key) : [key, ...favorites])}
     >
       <Heart size={20} fill={active ? 'currentColor' : 'none'} />
-    </button>
+    </m.button>
   )
 }
 export function CompareButton({ id }) {
@@ -23,7 +24,7 @@ export function CompareButton({ id }) {
   const { notify } = useAccount()
   const active = comparison.includes(id)
   return (
-    <button
+    <m.button whileTap={{scale:.87}} transition={{type:"spring",stiffness:460,damping:24}}
       className="heart"
       aria-label={active ? tr('Убрать из сравнения') : tr('Сравнить')}
       aria-pressed={active}
@@ -34,6 +35,6 @@ export function CompareButton({ id }) {
       }
     >
       <Scale size={20} />
-    </button>
+    </m.button>
   )
 }

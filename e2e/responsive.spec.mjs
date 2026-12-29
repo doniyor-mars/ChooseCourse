@@ -82,14 +82,18 @@ test('Новая дизайн-система: палитра, карточка �
   const nav = await page.evaluate(() =>
     [...document.querySelectorAll('.site-head nav a')].slice(0, 6).map((a) => Math.round(a.getBoundingClientRect().x)),
   )
-  expect(nav).toEqual([0, 65, 130, 195, 260, 325])
+  expect(nav).toHaveLength(6)
+  expect(nav[0]).toBeGreaterThanOrEqual(0)
+  expect(nav[5]).toBeLessThanOrEqual(346)
+  for(let i=1;i<nav.length;i++)expect(nav[i]-nav[i-1]).toBeGreaterThanOrEqual(44)
 })
 
 test('Текст основных кнопок контрастный в обеих темах, заставка завершается один раз', async ({page})=>{
   await page.goto('/')
-  await expect(page.locator('.opening .symbol')).toBeVisible()
+  await expect(page.locator('.opening .binding .symbol')).toBeVisible()
+  await expect(page.locator('.opening .turn')).toHaveCount(5)
   await expect(page.locator('.intro')).toBeVisible()
-  await expect(page.locator('.opening')).toHaveCount(0,{timeout:3000})
+  await expect(page.locator('.opening')).toHaveCount(0,{timeout:7000})
   expect(await page.evaluate(()=>localStorage.getItem('cc-opened'))).toBe('1')
   await page.reload()
   await expect(page.locator('.finder')).toBeVisible()
@@ -100,7 +104,7 @@ test('Текст основных кнопок контрастный в обе�
       await page.goto(path)
       await page.locator('form .primary,.compare-page .primary').first().waitFor()
       await page.waitForTimeout(400)
-      const contrast=await page.locator('nav a:last-child,main .primary').evaluateAll(nodes=>{
+      const contrast=await page.locator('.orbit nav > a:last-child,main .primary').evaluateAll(nodes=>{
         function lum(color){
           const [r,g,b]=color.match(/\d+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
           return .2126*r+.7152*g+.0722*b

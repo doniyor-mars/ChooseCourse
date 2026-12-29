@@ -18,7 +18,15 @@ test('034 guard permissions, atomic admission, budgets and revision', async (t) 
   await db.exec(await sql('tests/directory-baseline'))
   for (const file of files.filter((n) => n >= '028'))
     await db.exec(await sql('migrations/' + file.slice(0, -4)))
+  const imported=await db.query(`select
+    (select count(*)::int from centers where provenance->>'batch'='atlas-043') centers,
+    (select count(*)::int from branches where provenance->>'batch'='atlas-043') branches,
+    (select count(*)::int from courses where provenance->>'batch'='atlas-043') programs,
+    (select count(distinct (center_id,lower(title)))::int from courses where provenance->>'batch'='atlas-043') unique_programs,
+    (select count(*)::int from courses where provenance->>'batch'='atlas-043' and price_source is not null and price_min is not null) priced`)
+  assert.deepEqual(imported.rows[0],{centers:78,branches:9,programs:315,unique_programs:315,priced:11})
   await db.exec('set role anon')
+  assert.equal((await db.query("select count(*)::int n from courses where program_source like '%KVOTA-2026-AL.pdf'")).rows[0].n,259)
   await assert.rejects(db.query("select ai_admission('{}')"), /Forbidden/)
   await assert.rejects(db.query('select * from cc.ai_credentials'), /permission/)
   await db.exec('reset role')

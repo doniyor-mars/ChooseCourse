@@ -34,6 +34,13 @@
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
       "sourceType": "github"
+    },
+    "motion-react": {
+      "commit": "7f3a7ecc18621deac40b5c366bcceeb84089d912",
+      "computedHash": "1c57043c1ceacacdb9cddf46167d8be96dea0052ed2912e0060af1c6ef593a3d",
+      "skillPath": "skills/motion-react/SKILL.md",
+      "source": "bm629/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2

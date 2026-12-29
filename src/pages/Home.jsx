@@ -1,4 +1,7 @@
-import {brandStyle} from '../lib/brand'
+import {m, AnimatePresence, useReducedMotion} from 'motion/react'
+import {X} from 'lucide-react'
+import Prism from '../components/Prism'
+import {brandStyle,identity} from '../lib/brand'
 import {BrandImage, BrandLink} from '../components/Brand'
 import {
   LocateFixed, MapPinned, SlidersHorizontal, List, Columns2, Search,
@@ -47,7 +50,8 @@ function Filters({ data, filters, change, reset, invalid, origin }) {
           {tr('Сбросить всё')}
         </button>
       </div>
-      <div className="grid min-w-0 grid-cols-2 gap-4 md:grid-cols-1">
+      <div className="grid min-w-0 grid-cols-2 gap-4">
+        <fieldset className="filter-block"><legend>{tr('Город или район')}</legend>
         <label>
           {tr('Район')}
           <select {...change('district')}>
@@ -57,6 +61,32 @@ function Filters({ data, filters, change, reset, invalid, origin }) {
               .map((d) => (
                 <option key={d.id} value={d.id}>
                   {filters.city ? d.name : d.name + ' · ' + d.city}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="col-span-full">
+          {tr('Радиус по прямой')}
+          <select {...change('radius')} disabled={!origin}>
+            <option value="">{tr('Без ограничений')}</option>
+            {[1, 3, 5, 10, 20].map((n) => (
+              <option key={n} value={n}>
+                {tr('До')} {n} {tr('км')}
+              </option>
+            ))}
+          </select>
+        </label>
+        </fieldset>
+        <fieldset className="filter-block"><legend>{tr('Курсы')}</legend>
+        <label className="col-span-full">
+          {tr('Категория')}
+          <select {...change('category')}>
+            <option value="">{tr('Все категории')}</option>
+            {data &&
+              [...data.tree].map(([id, path]) => (
+                <option key={id} value={id}>
+                  {'— '.repeat(path.length - 1)}
+                  {path.at(-1).name}
                 </option>
               ))}
           </select>
@@ -73,18 +103,17 @@ function Filters({ data, filters, change, reset, invalid, origin }) {
           </select>
         </label>
         <label className="col-span-full">
-          {tr('Категория')}
-          <select {...change('category')}>
-            <option value="">{tr('Все категории')}</option>
-            {data &&
-              [...data.tree].map(([id, path]) => (
-                <option key={id} value={id}>
-                  {'— '.repeat(path.length - 1)}
-                  {path.at(-1).name}
-                </option>
-              ))}
+          {tr('Возраст')}
+          <select {...change('age')}>
+            <option value="">{tr('Любой возраст')}</option>
+            {Object.entries(ages).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
+        </fieldset>
         <fieldset className="col-span-full min-w-0">
           <legend>{tr('Цена, сум')}</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -106,17 +135,7 @@ function Filters({ data, filters, change, reset, invalid, origin }) {
             />
           </div>
         </fieldset>
-        <label className="col-span-full">
-          {tr('Радиус по прямой')}
-          <select {...change('radius')} disabled={!origin}>
-            <option value="">{tr('Без ограничений')}</option>
-            {[1, 3, 5, 10, 20].map((n) => (
-              <option key={n} value={n}>
-                {tr('До')} {n} {tr('км')}
-              </option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="filter-block"><legend>{tr('Параметры')}</legend>
         <label className="col-span-full">
           {tr('Продолжительность')}
           <select {...change('duration')}>
@@ -143,17 +162,7 @@ function Filters({ data, filters, change, reset, invalid, origin }) {
             ))}
           </select>
         </label>
-        <label className="col-span-full">
-          {tr('Возраст')}
-          <select {...change('age')}>
-            <option value="">{tr('Любой возраст')}</option>
-            {Object.entries(ages).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        </fieldset>
       </div>
       {filters.category && <p className="mt-3 text-sm text-[var(--info)]">{tr('Включая подкатегории')}</p>}
     </aside>
@@ -212,18 +221,18 @@ function Results({ group, query, results, warning, reset, show, details, selecte
   return (
     <>
       {group!=='course'?<Groups mode={group} rows={results}/>:<>
-      <ul className="grid gap-4 lg:grid-cols-2">
+      <m.ul initial={{opacity:.1}} animate={{opacity:1}} transition={{duration:.18}} className="result-grid grid gap-4">
         {results.slice(0, limit).map((course) => (
-          <li key={course.id}>
+          <m.li layout="position" key={course.id}>
             <CourseCard
               course={course}
               show={show}
               details={details}
               active={selected?.courses.includes(course)}
             />
-          </li>
+          </m.li>
         ))}
-      </ul>
+      </m.ul>
       {results.length > limit && (
         <button className="action mt-4 w-full" onClick={() => setLimit(limit + 12)}>
           {tr('Показать ещё')}
@@ -274,14 +283,9 @@ export default function Home({ preset }) {
   const update = (rows) => store('history', rows)
   const { filters, setFilters, change, text, invalidPrice } = useFilters(query.data, preset)
   const [expanded, expand] = useState(false)
-  useEffect(() => {
-    const media = matchMedia('(min-width:768px)')
-    const close = () => {
-      if (media.matches) expand(false)
-    }
-    media.addEventListener('change', close)
-    return () => media.removeEventListener('change', close)
-  }, [])
+  const reduced=useReducedMotion()
+  const trigger=useRef(null)
+  const count=Object.keys(defaults).filter(k=>!['sort','search'].includes(k)&&filters[k]).length
   const [group,setGroup]=useState('course')
   const scope=regions.filter(r=>!filters.region||r.name===filters.region)
   const cities=[...new Set([...(query.data?.cities||[]).filter(c=>!filters.region||regionOf(c)===filters.region),...scope.flatMap(r=>r.cities)])]
@@ -348,7 +352,7 @@ export default function Home({ preset }) {
         .sort((a, b) => a.nearest - b.nearest)
     : []
   const newest=results.filter(c=>c.summary?.added_on).sort((a,b)=>b.summary.added_on.localeCompare(a.summary.added_on))
-  const landing=!preset && view==='list' && !['search','category','min','max','rating','trial','duration','age','format','district','radius'].some(key=>filters[key])
+  const landing=location.pathname==='/' && !preset && view==='list' && !['search','category','min','max','rating','trial','duration','age','format','district','radius'].some(key=>filters[key])
   const popularSchools=Array.from(new Map(results.filter(c=>c.summary?.popular_rank).map(c=>[c.center_id,c])).values()).sort((a,b)=>a.summary.popular_rank-b.summary.popular_rank)
   const schools = [...new Map(results.filter((c) => c.center).map((c) => [c.center_id, c.center])).entries()]
   const places = useMemo(() => (view === 'list' ? new Map() : mapPlaces(results)), [results, view])
@@ -403,16 +407,17 @@ export default function Home({ preset }) {
   }
 
   return (
-    <main className="pb-12">
+    <main className="pb-12 discover">
       {offline && (
         <p role="alert" className="mb-4 rounded-xl bg-[var(--accent-soft)] p-3 text-[var(--ink)]">
           {tr('Нет интернета. Доступны только загруженные данные.')}
         </p>
       )}
-      <section className={'intro'+(preset?' subcatalog':'')} data-reveal>
+      <section className={'intro'+(preset||location.pathname==='/courses'?' subcatalog':'')} data-reveal>
+        <Prism/>
         {!preset?<><h1 className="ts-title">{tr('Какой курс вам подойдёт?')}</h1>
         <p>{tr('Ищите курсы по всему Узбекистану. Сравнивайте цены, программы и филиалы.')}</p></>:<h1 className="ts-title">{query.data?.tree.get(Number(filters.category))?.at(-1)?.name || filters.city || tr('Каталог')}</h1>}
-        <form className="finder" onSubmit={submit}>
+        <form className="finder glass" onSubmit={submit}>
           <div>
             <Search />
             <input
@@ -494,25 +499,6 @@ export default function Home({ preset }) {
           </div>
         )}
       </section>
-      {landing && results.length>0 &&
-        <section className="spotlight">
-          <div className="row justify-between"><h2>{popularSchools.length?tr('Популярные учебные центры'):tr('Центры')}</h2>
-            <Link to="/centers">{tr('Все центры')} →</Link></div>
-          <div className="featured-grid">
-            {(popularSchools.length?popularSchools:[...new Map(results.map(c=>[c.center_id,c])).values()]).slice(0,3).map(c=>
-              <BrandLink key={c.center_id} className="featured-school" style={brandStyle(c.centers)} to={'/centers/'+c.center_id}>
-                <div className="brand-strip"><BrandImage center={c.centers}/><strong>{c.center}</strong></div>
-                <p>{c.centers?.description || c.title}</p>
-                <footer>{c.summary?.center_rating!=null?'★ '+c.summary.center_rating:formats[c.format]}<span>{tr('Подробнее')} ↗</span></footer>
-              </BrandLink>)}
-          </div>
-        </section>}
-      {landing &&
-        <section className="guide">
-          <h2>{tr('Как работает ChooseCourse')}</h2>
-          <ol>{[tr('Найдите курс по направлению и цене'),tr('Изучите программы и филиалы'),tr('Сравните условия и сохраните избранное')].map(step=><li key={step}>{step}</li>)}</ol>
-          <Link className="primary" to="/courses">{tr('Каталог курсов')} →</Link>
-        </section>}
       {query.data?.tree.size > 0 && (
         <div className="topics" data-reveal>
           {Object.entries(topics).map(([slug, Icon]) => {
@@ -552,9 +538,9 @@ export default function Home({ preset }) {
         <Categories tree={query.data?.tree} selected={filters.category} choose={id=>{categories.current.close();setFilters({...filters,search:'',category:String(id)})}}/>
       </dialog>
       <div className="local-tools row">
-        <button className="action md:hidden" aria-expanded={expanded} onClick={() => expand(true)}>
-          <SlidersHorizontal size={16}/>{tr('Показать фильтры')}
-        </button>
+        <m.button ref={trigger} className="open-filters primary" whileTap={{scale:.96}} aria-label={tr('Показать фильтры')} aria-haspopup="dialog" aria-expanded={expanded} onClick={() => expand(true)}>
+          <SlidersHorizontal size={18}/><span>{tr('Фильтры')}</span><b>{count}</b>
+        </m.button>
         <select className="scope-select" aria-label={tr('Регион')} value={filters.region} onChange={e=>setFilters({...filters,region:e.target.value,city:'',district:''})}><option value="">{tr('Весь Узбекистан')}</option>{regions.map(r=><option key={r.name}>{r.name}</option>)}</select>
         {filters.region&&!scope[0]?.cities.includes('Ташкент')&&(!filters.city||scope[0].districts.includes(filters.city))&&<select className="scope-select" aria-label={tr('Район области')} value={scope[0].districts.includes(filters.city)?filters.city:''} onChange={e=>choose(e.target.value)}><option value="">{tr('Все районы')}</option>{scope[0].districts.map(d=><option key={d}>{d}</option>)}</select>}
         <City cities={cities} city={filters.city} choose={choose} origin={origin} />
@@ -577,21 +563,37 @@ export default function Home({ preset }) {
         <span role="status">{locationStatus}</span>
         <History records={records} update={update} restore={restore} />
       </div>
+      {landing && results.length>0 &&
+        <section className="spotlight">
+          <div className="row justify-between"><h2>{popularSchools.length?tr('Популярные учебные центры'):tr('Центры')}</h2>
+            <Link to="/centers">{tr('Все центры')} →</Link></div>
+          <div className="featured-grid">
+            {(popularSchools.length?popularSchools:[...new Map(results.map(c=>[c.center_id,c])).values()].sort((a,b)=>Number(!!identity(b.centers).logo)-Number(!!identity(a.centers).logo))).slice(0,3).map(c=>
+              <BrandLink key={c.center_id} className="featured-school" style={brandStyle(c.centers)} to={'/centers/'+c.center_id}>
+                <div className="brand-strip"><BrandImage center={c.centers}/><strong>{c.center}</strong></div>
+                <p>{c.centers?.description || c.title}</p>
+                <footer>{c.summary?.center_rating!=null?'★ '+c.summary.center_rating:formats[c.format]}<span>{tr('Подробнее')} ↗</span></footer>
+              </BrandLink>)}
+          </div>
+        </section>}
       {notice && <p role="status">{notice}</p>}
       {query.data?.summaryError&&<p role="status">{tr('Сведения об оценках недоступны.')} <button className="school" onClick={()=>query.refetch()}>{tr('Попробовать снова')}</button></p>}
-      <div className="catalog mt-6 grid items-start gap-6 md:grid-cols-[270px_minmax(0,1fr)]">
-        <div className="min-w-0">
+      <div className="catalog mt-6">
+        <AnimatePresence onExitComplete={()=>trigger.current?.focus({preventScroll:true})}>
           {expanded && (
-            <dialog
-              className="filter-sheet"
-              ref={(node) => {
-                if (node && !node.open) node.showModal()
-              }}
-              onCancel={() => expand(false)}
-            >
-              <button className="primary" onClick={() => expand(false)}>
-                {tr('Показать результаты')} · {results.length}
-              </button>
+            <m.dialog key="filters" className="filter-sheet glass" aria-label={tr('Фильтры')}
+              ref={node=>{if(node && !node.open) node.showModal()}}
+              initial="hidden" animate="open" exit="hidden"
+              variants={{hidden:{opacity:0,y:reduced?0:44},open:{opacity:1,y:0}}}
+              transition={{duration:reduced?0:.21,ease:[.2,.75,.25,1]}}
+              onClick={e=>{if(e.target===e.currentTarget) expand(false)}}
+              onCancel={e=>{e.preventDefault();expand(false)}}>
+              <m.div className="sheet-grip" aria-hidden="true" onPanEnd={(_,info)=>{
+                if(info.offset.y>54 || (info.offset.y>12 && info.velocity.y>450))expand(false)
+              }}/>
+              <div className="sheet-scroll">
+              <button type="button" className="sheet-x" aria-label={tr('Закрыть')} onClick={()=>expand(false)}><X/></button>
+              <Filters data={query.data} filters={filters} change={change} reset={reset} invalid={!!warning} origin={origin}/>
               <div className="row my-2">
                 <button className="action" onClick={requestLocation}>
                   {tr('Моё местоположение')}
@@ -608,28 +610,14 @@ export default function Home({ preset }) {
                 </button>
                 {locationStatus}
               </div>
-              <Filters
-                data={query.data}
-                filters={filters}
-                change={change}
-                reset={reset}
-                invalid={!!warning}
-                origin={origin}
-              />
               {warning && <p role="alert">{warning}</p>}
-            </dialog>
+              </div>
+              <footer><button className="primary" onClick={()=>expand(false)}>
+                {tr('Показать результаты')} · {results.length}
+              </button></footer>
+            </m.dialog>
           )}
-          <div className="hidden md:block">
-            <Filters
-              data={query.data}
-              filters={filters}
-              change={change}
-              reset={reset}
-              invalid={!!warning}
-              origin={origin}
-            />
-          </div>
-        </div>
+        </AnimatePresence>
         <section className="min-w-0" aria-label={tr('Результаты поиска')}>
           <div className="sortbar mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-2xl font-bold tracking-tight">{tr('Каталог курсов')}{query.isSuccess && !warning && <span aria-live="polite" className="total" aria-label={tr('Найдено курсов —')+' '+results.length}>{results.length}</span>}</h2>
@@ -671,7 +659,7 @@ export default function Home({ preset }) {
               )}
             </div>
           </div>
-          <div className="group-by row">{Object.entries({course:tr('Курсы'),center:tr('Центры'),branch:tr('Филиалы')}).map(([k,label])=><button key={k} aria-pressed={group===k} onClick={()=>setGroup(k)}>{label}</button>)}</div>
+          <div className="group-by row">{Object.entries({course:tr('Курсы'),center:tr('Центры'),branch:tr('Филиалы')}).map(([k,label])=><button key={k} aria-pressed={group===k} onClick={()=>setGroup(k)}>{group===k&&<m.i layoutId="group-lens" transition={{type:'spring',stiffness:460,damping:34}}/>}{label}</button>)}</div>
           <ActiveFilters
             data={query.data}
             filters={filters}
@@ -763,6 +751,12 @@ export default function Home({ preset }) {
           </div>
         </section>
       )}
+      {landing &&
+        <section className="guide">
+          <h2>{tr('Как работает ChooseCourse')}</h2>
+          <ol>{[tr('Найдите курс по направлению и цене'),tr('Изучите программы и филиалы'),tr('Сравните условия и сохраните избранное')].map(step=><li key={step}>{step}</li>)}</ol>
+          <Link className="primary" to="/courses">{tr('Каталог курсов')} →</Link>
+        </section>}
     </main>
   )
 }

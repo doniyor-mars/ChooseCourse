@@ -36,6 +36,7 @@ try {
   const query = async (s) => (await db.query(s)).rows
   console.log(await query('select status,count(*) from center_leads group by status'))
   await db.exec('set role anon')
+  console.log(await query('select count(*) schools, count(distinct id) ids, count(distinct (region,district,school_number)) unique_schools, count(distinct region) regions from school_registry'))
   console.log(
     await query(`select (select count(*) from centers) centers,(select count(*) from branches) branches,
  (select count(*) from courses) courses,(select count(*) from categories where parent_id is null) roots,

@@ -1,0 +1,5 @@
+.registry-controls,.registry .registry-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.registry-controls>*{min-width:0;width:100%;min-height:48px}
+.registry .registry-list h2{font-size:1.14rem;letter-spacing:-.025em;overflow-wrap:anywhere}
+.registry .registry-list a{margin-top:auto;display:flex;align-items:center;min-height:44px;color:var(--primary)}
+.registry .row{flex-wrap:wrap}

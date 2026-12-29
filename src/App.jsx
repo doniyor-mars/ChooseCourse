@@ -10,7 +10,7 @@ import { LogIn, UserRound } from 'lucide-react'
 import Session from './components/Session'
 import { useAccount } from './lib/account'
 import { useScrollReveal } from './lib/motion'
-import { LazyMotion, domAnimation } from 'motion/react'
+import { LazyMotion, domMax, MotionConfig, m } from 'motion/react'
 import Home from './pages/Home'
 import Seo from './components/Seo'
 import { Opening, SymbolBook } from './components/Opening'
@@ -54,8 +54,10 @@ function Header() {
   const mapParams=new URLSearchParams(current.pathname==='/'?current.search:'')
   mapParams.set('place','map')
   const { favorites, comparison } = useLibrary()
+  const active=current.pathname==='/'?(mapParams.has('place')&&new URLSearchParams(current.search).has('place')?'map':'courses'):current.pathname.split('/')[1]
+  const lens=key=>active===key&&<m.i aria-hidden="true" className="nav-lens" layoutId="dock-lens" transition={{type:'spring',stiffness:490,damping:38}}/>
   return (
-    <header className="site-head">
+    <header className="site-head orbit">
       <Link className="brand" to="/">
         <SymbolBook />
         ChooseCourse
@@ -80,22 +82,43 @@ function Header() {
             <span className="header-city" title={city}>{city || tr('Все города')}</span>
           </button>
         )}
+        <div className="dock glass" onPointerMove={e=>{
+          if(e.pointerType==='mouse'){
+            const rect=e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--ray',(e.clientX-rect.left)+'px')
+          }
+        }}>
         <Link to="/courses">
-          <LibraryBig />
+          {lens('courses')}<LibraryBig />
           {tr('Каталог')}
         </Link>
         <Link to={'/?'+mapParams} title={tr('Карта')} aria-label={tr('Карта')}>
-          <MapPinned />
+          {lens('map')}<MapPinned />
           <span className="mobile-label">{tr('Карта')}</span>
         </Link>
         <Link to="/ai" title="ChooseCourse AI">
-          <Sparkles />
+          {lens('ai')}<Sparkles />
           AI
         </Link>
         <Link to="/centers">
-          <School />
+          {lens('centers')}<School />
           {tr('Центры')}
         </Link>
+<Link title={tr('Сравнить')} to="/compare" aria-label={tr('Сравнение ·') + ' ' + comparison.length + '/4'}>
+          {lens('compare')}<Scale />
+          <span className="mobile-label">{tr('Сравнить')}</span>
+          {comparison.length > 0 && (
+            <span>
+              {comparison.length}/4
+            </span>
+          )}
+        </Link>
+        <Link title={tr('Избранное')} to="/favorites" aria-label={tr('Избранное')}>
+          {lens('favorites')}<Heart />
+          <span className="mobile-label">{tr('Избранное')}</span>
+          {favorites.length > 0 && <b>{favorites.length}</b>}
+        </Link>
+</div>
         <select aria-label={tr('Язык')} value={language} onChange={(e) => changeLanguage(e.target.value)}>
           <option value="ru">RU</option>
           <option value="uz">UZ</option>
@@ -116,21 +139,7 @@ function Header() {
         >
           {dark ? <Sun /> : <Moon />}
         </button>
-        <Link title={tr('Сравнить')} to="/compare" aria-label={tr('Сравнение ·') + ' ' + comparison.length + '/4'}>
-          <Scale />
-          <span className="mobile-label">{tr('Сравнить')}</span>
-          {comparison.length > 0 && (
-            <span>
-              {tr('Сравнение ·')} {comparison.length}/4
-            </span>
-          )}
-        </Link>
-        <Link title={tr('Избранное')} to="/favorites" aria-label={tr('Избранное')}>
-          <Heart />
-          <span className="mobile-label">{tr('Избранное')}</span>
-          {favorites.length > 0 && <b>{favorites.length}</b>}
-        </Link>
-        {['admin', 'moderator'].includes(role) && <Link to="/admin">{tr('Управление')}</Link>}
+{['admin', 'moderator'].includes(role) && <Link to="/admin">{tr('Управление')}</Link>}
         <Link aria-label={user ? tr('Профиль') : tr('Войти')} to={user ? '/profile' : '/auth'}>
           {user ? <UserRound /> : <LogIn />}
           <span className="account-label">{user ? tr('Профиль') : tr('Войти')}</span>
@@ -149,7 +158,7 @@ export default function App() {
     if (navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, navigation])
   return (
-    <LazyMotion features={domAnimation} strict>
+    <MotionConfig reducedMotion="user"><LazyMotion features={domMax} strict>
     <Opening />
     <Session>
       <Library>
@@ -157,7 +166,7 @@ export default function App() {
           <Header />
           {/^\/(admin|profile|compare|auth|ai|owner|favorites)(\/|$)/.test(pathname) && <Seo hidden />}
           <Suspense fallback={<div className="panel skeleton" role="status" aria-label={tr('Загрузка…')} />}>
-            <div key={pathname} className="page-frame">
+            <m.div key={pathname} className="page-frame" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.16}}>
             <Routes>
               <Route
                 path="/"
@@ -212,11 +221,11 @@ export default function App() {
                 }
               />
             </Routes>
-            </div>
+            </m.div>
           </Suspense><footer className="mt-10"><strong>ChooseCourse</strong><Link className="action" to="/suggest">{tr("Предложить учебный центр")}</Link></footer>
         </div>
       </Library>
     </Session>
-    </LazyMotion>
+    </LazyMotion></MotionConfig>
   )
 }
