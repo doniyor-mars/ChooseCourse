@@ -75,8 +75,10 @@ export function matchScore(c,p){
  const known=facts.filter(f=>f.value!=null)
  const weight=rows=>rows.reduce((s,f)=>s+f.weight,0)
  const coverage=weight(known)/weight(facts)
- const score=personal.length&&known.length>=2&&coverage>=0.5?Math.round(100*known.reduce((s,f)=>s+f.weight*f.value,0)/weight(known)):null
- return {score,limited:coverage<0.8||personal.length<2,facts}
+ // A price range crossing the ceiling or a different payment period cannot prove affordability.
+ const unknownBudget=facts.some(f=>f.key==='budget'&&f.value==null)
+ const score=!unknownBudget&&personal.length&&known.length>=2&&coverage>=0.5?Math.round(100*known.reduce((s,f)=>s+f.weight*f.value,0)/weight(known)):null
+ return {score,limited:unknownBudget||coverage<0.8||personal.length<2,facts}
 }
 export function awards(rows){
  const best=(get,low=false)=>{

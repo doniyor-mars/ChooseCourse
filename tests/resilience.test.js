@@ -111,6 +111,7 @@ test('Shared gate failure, forged identity, SSE 429, timeout, disconnect and saf
       distances: [null, null],
     },
   }
+  const models=[]
   let mode = 'down',
     calls = 0,
     current
@@ -156,6 +157,10 @@ test('Shared gate failure, forged identity, SSE 429, timeout, disconnect and saf
       )
     }
     calls++
+    models.push(url.pathname)
+    if (mode === 'server500') return new Response('',{status:500})
+    if (mode === 'stream503') return new Response('data: {"error":{"code":503}}\n\n',{headers:{'Content-Type':'text/event-stream'}})
+    if (mode === 'partial') return new Response('data: {"candidates":[{"content":{"parts":[{"text":"{"}]}}]}\n\ndata: {"error":{"code":503}}\n\n',{headers:{'Content-Type':'text/event-stream'}})
     if (mode === 'retry') return new Response('', { status: 429, headers: { 'retry-after': '1' } })
     if (mode === 'disconnect' || mode === 'timeout') {
       if (mode === 'disconnect') current.emit('close')
@@ -165,7 +170,7 @@ test('Shared gate failure, forged identity, SSE 429, timeout, disconnect and saf
     if (mode === 'network') throw new TypeError('privateSubject')
     if (mode === 'auth') return new Response('', { status: 403 })
     return new Response(mode === 'sse' ? 'data: {"error":{"code":429}}\n\n' : 'data: invalid\n\n', {
-      headers: { 'Retry-After': '12' },
+      headers: { 'Retry-After': '12', 'Content-Type':'text/event-stream' },
     })
   }
   assert.equal((await run()).res.code, 503)
@@ -191,6 +196,13 @@ test('Shared gate failure, forged identity, SSE 429, timeout, disconnect and saf
     ops.slice(-4).map((x) => x.op),
     ['reserve', 'cooldown', 'reserve', 'cooldown'],
   )
+  for (mode of ['server500', 'stream503', 'partial']) {
+    const before=calls
+    assert.equal((await run()).events.at(-1).mode,'rules')
+    assert.equal(calls-before,mode==='partial'?1:2)
+    assert.ok(models[before].includes('gemini-3.1-flash-lite'))
+    if(mode!=='partial')assert.ok(models[before+1].includes('gemini-3.5-flash-lite'))
+  }
   mode = 'disconnect'
   assert.equal((await run()).res.writableEnded, undefined)
   for (mode of ['network', 'auth', 'invalid', 'timeout']) {

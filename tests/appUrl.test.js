@@ -31,3 +31,9 @@ test('Production игнорирует LAN IP и localhost', () => {
     'https://app.choosecourse.uz',
   )
 })
+
+test('Production refuses IPv6 loopback, private addresses and local domains',()=>{
+  for(const siteUrl of ['https://[::1]','https://[::]','https://[fd00::abcd]','https://[fea0::5]','https://app.localhost','https://test.local']){
+    assert.equal(resolveAuthOrigin({dev:false,siteUrl}),'')
+  }
+})

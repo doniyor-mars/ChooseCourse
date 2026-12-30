@@ -18,6 +18,15 @@ test('034 guard permissions, atomic admission, budgets and revision', async (t) 
   await db.exec(await sql('tests/directory-baseline'))
   for (const file of files.filter((n) => n >= '028'))
     await db.exec(await sql('migrations/' + file.slice(0, -4)))
+  const otp = (verify) => db.query("select reserve_otp(repeat('a',64),repeat('b',64),$1) as wait",[verify]).then(r=>r.rows[0].wait)
+  await db.exec("set role anon")
+  await assert.rejects(otp(false),/permission denied/)
+  await db.exec("reset role; set role service_role")
+  assert.equal(await otp(false),0)
+  assert.ok(await otp(false)>0)
+  for(let i=0;i<5;i++)assert.equal(await otp(true),0)
+  assert.ok(await otp(true)>0)
+  await db.exec("reset role")
   const imported=await db.query(`select
     (select count(*)::int from centers where provenance->>'batch'='atlas-043') centers,
     (select count(*)::int from branches where provenance->>'batch'='atlas-043') branches,

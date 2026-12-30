@@ -45,5 +45,13 @@
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/assistant.js": {
+      "maxDuration": 60
+    },
+    "api/otp.js": {
+      "maxDuration": 60
+    }
+  }
 }

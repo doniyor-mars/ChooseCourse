@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       (() => {
-        let dark = matchMedia('(prefers-color-scheme: dark)').matches
+        let dark = true
         try {
           const choice = JSON.parse(localStorage.getItem('cc-dark'))
           if (typeof choice === 'boolean') dark = choice
@@ -14,7 +14,7 @@
     </script>
     <style>html{background:#fafafa;color-scheme:light}html.night{background:#0b0b0c;color-scheme:dark}</style>
     <link rel="icon" type="image/svg+xml" href="/book.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   </head>
   <body>
     <div id="root"></div>

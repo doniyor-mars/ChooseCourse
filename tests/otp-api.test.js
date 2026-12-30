@@ -81,3 +81,30 @@ test('Invalid inputs, provider length and SMTP failures never disclose the token
   assert.equal(mail.length,0)
   assert.deepEqual(await fixture({smtpError:true}).run('send'),[503,{code:'send_failed'}])
 })
+
+test('Vercel OTP uses shared limits before contacting Auth and fails closed', async t=>{
+ const config={VERCEL:'1',VITE_SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:'sb_secret_test'}
+ const original=globalThis.fetch
+ t.after(()=>{globalThis.fetch=original})
+ let invoked=false
+ const handler=createOtpHandler(config,()=>{invoked=true})
+ async function send(value){
+   let payload
+   globalThis.fetch=async (url,init)=>{
+     assert.equal(new URL(url).pathname,'/rest/v1/rpc/reserve_otp')
+     payload=JSON.parse(init.body)
+     return Response.json(value)
+   }
+   const res={setHeader(k,v){this[k]=v},status(n){this.code=n;return this},json(){return this}}
+   await handler({method:'POST',headers:{'content-type':'application/json','x-real-ip':'192.0.2.1'},body:{action:'send',email:'test@example.org'}},res)
+   assert.match(payload.address_hash,/^[a-f0-9]{64}$/)
+   assert.match(payload.ip_hash,/^[a-f0-9]{64}$/)
+   assert.equal(payload.verifying,false)
+   assert.equal(invoked,false)
+   return res
+ }
+ const limited=await send(56)
+ assert.equal(limited.code,429)
+ assert.equal(limited['Retry-After'],'56')
+ assert.equal((await send(null)).code,503)
+})

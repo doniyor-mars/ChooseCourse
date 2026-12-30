@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --wasm-num-compilation-tasks=1 --liftoff-only --test --test-concurrency=1",
+    "db:status": "node scripts/db-status.mjs",
     "db:verify": "node scripts/migrations.mjs",
     "test:e2e": "playwright test",
+    "release:check": "npm run db:verify && node scripts/check-ai-config.mjs --strict && node scripts/release-check.mjs",
     "test:live": "node scripts/live-catalog.mjs",
     "dev": "vite",
     "build": "vite build",

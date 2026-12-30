@@ -152,8 +152,11 @@ test('Gemini contract with simulated provider and PostgREST', async (t) => {
         limitations: ['rating'],
       })),
     })
+    assert.ok(u.pathname.endsWith(':generateContent'))
+    if (payload.question) return Response.json(wrap(json))
     return new Response(
       [json.slice(0, 11), json.slice(11)].map((p) => 'data: ' + JSON.stringify(wrap(p)) + '\n\n').join(''),
+      {headers:{'Content-Type':'text/event-stream'}},
     )
   }
   const run = async (body, remoteAddress, cookie = '') => {

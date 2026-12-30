@@ -1,0 +1,669 @@
+/* Midnight. Liquid Glass lens and inset rim, rendered without a canvas snapshot. */
+:root.night {
+  --canvas: #060916;
+  --surface: #10172a;
+  --soft: #18223b;
+  --card: var(--surface);
+  --ink: #f3f6ff;
+  --muted: #b4c1de;
+  --line: #273450;
+  --primary: #2059df;
+  --primary-on: #fff;
+  --info: #85caff;
+  --glint: #ffffff30;
+  --rim: #334265;
+  --frost: #121a2e;
+  --elevation: inset 0 1px #ffffff10, 0 16px 50px -34px #000b;
+}
+:root {
+  --sheet: 24px;
+  --space: clamp(16px, 3vw, 36px);
+  --beam: #125aff;
+  --fit: #006652;
+  --gap: #9f4212;
+}
+.night {
+  --fit: #6debd4;
+  --gap: #ffc385;
+}
+#root :focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 3px;
+}
+.night #root .orbit .dock,
+.night #root .composer {
+  background:
+    radial-gradient(100px 50px at var(--ray, 20%) 0%, #bceaff29, transparent),
+    linear-gradient(115deg, #a5c7ff17, #6176aa08), #0d1429e8;
+  border: 1px solid #c2dbff26;
+  backdrop-filter: blur(22px) saturate(155%);
+  box-shadow:
+    inset 0 1px 1px #e1f6ff30,
+    inset 0 -1px #5d88ff32,
+    0 15px 50px #0004;
+}
+.night #root .nav-lens {
+  background: #2861e4;
+  box-shadow:
+    inset 0 1px 1px #b9dfff99,
+    0 2px 18px #135aff55;
+}
+.night #root .orbit .dock a:has(.nav-lens) {
+  color: white;
+}
+#root .landing .intro {
+  padding: clamp(32px, 5vw, 76px) 4% 36px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: radial-gradient(ellipse 36% 62% at 77% 53%, #104dffab, transparent 95%), #060916;
+}
+.night #root .landing .intro {
+  background: radial-gradient(ellipse 32% 56% at 77% 48%, #115fffad, transparent);
+}
+#root .landing .intro h1.ts-title {
+  max-width: 10.5ch;
+  font-size: clamp(68px, 7.6vw, 108px);
+  letter-spacing: -0.047em;
+  line-height: 0.98;
+  text-wrap: balance;
+  margin: 0;
+}
+#root .landing .intro > p:not([role]) {
+  max-width: 43%;
+  margin: 24px 0 0;
+  font-size: clamp(16px, 1.55vw, 21px);
+}
+#root .landing .intro .academy {
+  position: absolute;
+  width: 44%;
+  right: 1%;
+  top: 1%;
+  max-height: 72%;
+  filter: drop-shadow(0 20px 32px #125aff66);
+  pointer-events: none;
+}
+#root .landing .intro .finder {
+  position: relative;
+  margin: 40px 0 0;
+  background: #f2f7ff;
+  border-radius: 24px;
+  box-shadow: 0 12px 50px #004cff29;
+}
+#root .landing .finder button {
+  background: #124fdf;
+  box-shadow: inset 0 1px 2px #fff8;
+}
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  color: #d7e6ff;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.next-step a,
+.lineup button,
+.chat-title button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+#root .landing .topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+  gap: 6px;
+}
+#root .landing .topics button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+#root .landing .topics svg {
+  width: 18px;
+  height: 18px;
+  color: var(--info);
+}
+#root .landing .local-tools {
+  margin: 24px 0;
+}
+#root .app-layout:has(.assistant-page) {
+  padding-bottom: 0;
+}
+#root .app-layout:has(.assistant-page) > footer {
+  display: none;
+}
+#root .assistant-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  height: calc(100dvh - 120px);
+  max-width: 900px;
+  margin: auto;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+.chat-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--info);
+}
+#root .chat-title h1 {
+  font-size: 20px;
+  margin: 0;
+}
+.chat-title button {
+  margin-left: auto;
+  color: var(--muted);
+}
+.thread {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.welcome {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  text-align: center;
+  min-height: 100%;
+  padding: 22px 0;
+}
+.nova {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  aspect-ratio: 1;
+  color: white;
+  border-radius: 48% 53% 42% 55%;
+  background: radial-gradient(circle at 32% 15%, #bafaff, #2464ff 41%, #0c21a9 75%, #76deff);
+  box-shadow:
+    inset 0 -3px 8px #96eaff,
+    0 12px 88px #004cff99;
+}
+#root .welcome h2 {
+  font-size: clamp(34px, 5vw, 68px);
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.welcome p {
+  color: var(--muted);
+}
+#root .welcome .prompt-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 650px);
+  margin-top: 20px;
+}
+#root .welcome .action {
+  justify-content: start;
+  text-align: left;
+  min-height: 60px;
+  white-space: normal;
+  padding: 10px 16px;
+}
+#root .welcome svg {
+  flex: none;
+}
+#root .composer {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 9px;
+  box-shadow: var(--elevation);
+}
+#root .composer textarea {
+  field-sizing: content;
+  resize: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  max-height: 24dvh;
+  line-height: 24px;
+  font-size: 16px;
+  padding: 11px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+#root .composer .row {
+  flex-wrap: nowrap;
+  flex-direction: row-reverse;
+  gap: 4px;
+}
+#root .composer button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+#root .composer button[aria-pressed='true'] {
+  color: var(--info);
+}
+#root .thread .turn {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px 6px 30px;
+}
+#root .thread .bubble {
+  margin-left: auto;
+  max-width: 84%;
+  white-space: pre-wrap;
+  padding: 14px 19px;
+  border-radius: 23px 23px 5px;
+  background: #164ed6;
+  color: white;
+}
+.speaker {
+  color: var(--info);
+}
+.ai-advice {
+  font-size: 17px;
+  line-height: 1.65;
+  max-width: 72ch;
+}
+.ai-advice ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+#root .thread .chat-courses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+#root .compare-page {
+  max-width: 1140px;
+  margin: auto;
+  gap: 22px;
+}
+#root .compare-page h1 {
+  font-size: clamp(34px, 5vw, 70px);
+  letter-spacing: -0.055em;
+}
+#root .compare-page :is(.edit-comparison, summary) {
+  cursor: pointer;
+  min-height: 48px;
+  align-content: center;
+}
+.lineup,
+.contenders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
+  gap: 12px;
+}
+.lineup > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lineup button:first-of-type {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--info);
+}
+.lineup button:last-child {
+  grid-column: 3;
+  grid-row: 1;
+  width: 44px;
+  justify-content: center;
+}
+.decision,
+.verdict {
+  padding: var(--space);
+  border-radius: var(--sheet);
+  background: radial-gradient(ellipse at 90% 0, #205aff42, transparent 58%), var(--soft);
+}
+#root .compare-page h2 {
+  font-size: clamp(24px, 3vw, 38px);
+}
+.decision header {
+  margin-bottom: 22px;
+}
+.contenders article {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.contenders article > a:first-child,
+.verdict a,
+.lineup a {
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.gauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 184px);
+  aspect-ratio: 1;
+  margin: 12px auto;
+}
+.gauge svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5px;
+  filter: drop-shadow(0 2px 10px #1264ff45);
+}
+.gauge b {
+  font-size: clamp(32px, 4vw, 54px);
+  letter-spacing: -0.06em;
+}
+.yes {
+  color: var(--fit);
+}
+.no {
+  color: var(--gap);
+}
+.unknown {
+  color: var(--muted);
+}
+.contenders p svg {
+  display: inline;
+  vertical-align: middle;
+}
+#root .criteria details,
+.verdict > div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.criteria summary {
+  font-size: 18px;
+  font-weight: 700;
+}
+.criteria small {
+  float: right;
+  font-size: 13px;
+  line-height: 28px;
+  color: var(--muted);
+}
+.criteria details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+.criteria b {
+  text-align: right;
+}
+.full-data {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (hover: hover) {
+  .next-step a:hover,
+  .criteria summary:hover,
+  .lineup a:hover {
+    color: var(--info);
+    text-decoration: underline;
+  }
+}
+@media (max-width: 980px) {
+  #root .assistant-page {
+    height: calc(100dvh - 168px - env(safe-area-inset-bottom));
+  }
+  #root:has(.composer:focus-within) .orbit .dock {
+    visibility: hidden;
+  }
+  #root .assistant-page:has(.composer:focus-within) {
+    height: calc(100dvh - 92px);
+  }
+  #root .landing .intro h1.ts-title {
+    font-size: 7.8vw;
+  }
+}
+@media (max-width: 720px) {
+  #root .landing .intro {
+    padding: 22px 12px;
+    background: radial-gradient(ellipse 53% 30% at 50% 36%, #1056efad, transparent), #060916;
+    text-align: center;
+  }
+  .night #root .landing .intro {
+    background: radial-gradient(ellipse 55% 30% at 50% 36%, #1056efbb, transparent);
+  }
+  #root .landing .intro h1.ts-title {
+    font-size: clamp(36px, 10vw, 58px);
+    text-align: center;
+    margin: auto;
+    max-width: 14ch;
+  }
+  #root .landing .intro .academy {
+    position: relative;
+    width: min(70%, 235px);
+    margin: 0 auto -10px;
+  }
+  #root .landing .intro > p:not([role]) {
+    margin: 16px auto 0;
+    text-align: center;
+    max-width: 36ch;
+    font-size: 15px;
+  }
+  #root .landing .intro .finder {
+    margin-top: 20px;
+    text-align: left;
+  }
+  .next-step {
+    gap: 0 14px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  #root .landing .topics button:not(:last-child):nth-child(n + 4) {
+    display: none;
+  }
+  #root .welcome .prompt-list,
+  #root .thread .chat-courses {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+  #root .welcome .action {
+    min-height: 48px;
+  }
+  .welcome {
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .nova {
+    width: 58px;
+  }
+  #root .composer {
+    padding: 5px;
+  }
+  #root .composer textarea {
+    padding-inline: 7px;
+  }
+  #root .compare-page .compare-form :is(input, select) {
+    font-size: 16px;
+  }
+  .criteria details div {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .criteria b {
+    text-align: left;
+  }
+  .criteria summary {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .criteria small {
+    float: none;
+    display: block;
+  }
+  .contenders article {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .thread {
+    scroll-behavior: auto;
+  }
+}
+
+#root .compare-page h1 small {
+  white-space: nowrap;
+}
+#root .welcome .prompt-list button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+#root .lineup:empty {
+  display: none;
+}
+#root .thread .turn {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  #root .welcome .nova {
+    display: none;
+  }
+  #root .welcome h2 {
+    font-size: 27px;
+  }
+  #root .welcome .action {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+}
+
+.contenders .center-jump {
+  display: flex;
+  align-items: center;
+  color: var(--info);
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 700;
+}
+
+/* Keep comparison actions close to the active group of suggestions. */
+#root .thread .chat-actions {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 6px;
+  padding: 8px 0;
+  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+#root .thread .chat-actions a {
+  font-size: 14px;
+  min-height: 44px;
+  padding-inline: 14px;
+}
+#root .thread .pick-course {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: 700;
+}
+.pick-course input {
+  flex: none;
+  accent-color: var(--beam);
+  width: 21px;
+  height: 21px;
+}
+.pick-course:has(:checked) {
+  color: var(--info);
+}
+#root .compare-start,
+.from-chat,
+.compare-start a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#root .compare-start {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.compare-start a,
+.from-chat {
+  color: var(--info);
+  font-weight: 700;
+  min-height: 44px;
+}
+.from-chat span {
+  overflow-wrap: anywhere;
+}
+.from-chat svg {
+  flex: none;
+}
+#root .option-preview {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+#root .option-preview button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 32px;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+#root .option-preview button:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--info);
+}
+.option-preview small {
+  display: block;
+  color: var(--muted);
+}
+.option-preview b {
+  font-size: 24px;
+  color: var(--info);
+}
+@media (max-width: 490px) {
+  #root .thread .chat-actions a {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  #root .thread .chat-actions a svg {
+    display: none;
+  }
+  #root .compare-page .option-preview button {
+    gap: 6px;
+    padding: 10px;
+  }
+}

@@ -34,7 +34,7 @@ function Header() {
     const system = matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
       const preference = read('cc-dark', null)
-      const next = typeof preference === 'boolean' ? preference : system.matches
+      const next = typeof preference === 'boolean' ? preference : true
       set(next)
       document.documentElement.classList.toggle('night', next)
     }

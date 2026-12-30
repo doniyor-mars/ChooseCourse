@@ -53,18 +53,18 @@ try{
  await add('Филиалы','Tezkor')
  await add('Курсы','Robify')
  await add('Курсы','Sonata')
- await expect(page.locator('thead .cc-mark')).toHaveCount(4)
+ await expect(page.locator('.lineup .cc-mark')).toHaveCount(4)
  await page.getByText('Сохранить сравнение',{exact:true}).click()
  await page.reload()
- await expect(page.locator('thead .cc-mark')).toHaveCount(4,{timeout:55000})
+ await expect(page.locator('.lineup .cc-mark')).toHaveCount(4,{timeout:55000})
  await page.locator('.compare-form input').first().fill('Китайский')
  await page.locator('.compare-form input').nth(1).fill('700000')
  for(const count of [4,3,2]){
    if(count!==4){
-     await page.locator('thead button').last().click()
+     await page.locator('.lineup button[aria-label]').last().click()
      await delay(5500)
    }
-   await expect(page.locator('thead .cc-mark')).toHaveCount(count)
+   await expect(page.locator('.lineup .cc-mark')).toHaveCount(count)
    await ai(()=>page.getByText('Сравнить с AI',{exact:true}).click())
    await expect(page.locator('.analysis section')).toHaveCount(count,{timeout:10000})
    console.log('Comparison rendered',count)

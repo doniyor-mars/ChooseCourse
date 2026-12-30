@@ -8,7 +8,9 @@ export const PRIVATE_HOST =
 
 export function isPrivateOrigin(value) {
   try {
-    return PRIVATE_HOST.test(new URL(value).hostname)
+    const host = new URL(value).hostname.replace(/\.$/, '')
+    return PRIVATE_HOST.test(host) || /(?:^|\.)(?:localhost|local)$/i.test(host) ||
+      /^\[(?:::1?$|::1?\]|::ffff:|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/i.test(host)
   } catch {
     return true
   }
@@ -50,13 +52,13 @@ export function resolveAuthOrigin({ dev, appUrl = '', siteUrl = '', origin = '' 
   return ''
 }
 
-const env = import.meta.env || {}
+
 const currentOrigin = typeof window !== 'undefined' ? window.location.origin : ''
 
 export const authOrigin = resolveAuthOrigin({
-  dev: Boolean(env.DEV),
-  appUrl: import.meta.env?.VITE_APP_URL || '',
-  siteUrl: env.VITE_SITE_URL || '',
+  dev: Boolean(import.meta.env?.DEV),
+  appUrl: import.meta.env?.DEV ? import.meta.env.VITE_APP_URL || '' : '',
+  siteUrl: import.meta.env?.VITE_SITE_URL || '',
   origin: currentOrigin,
 })
 

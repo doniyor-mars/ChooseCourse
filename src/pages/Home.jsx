@@ -1,5 +1,6 @@
 import {m, AnimatePresence, useReducedMotion} from 'motion/react'
 import {X} from 'lucide-react'
+import Academy from '../components/Academy'
 import Prism from '../components/Prism'
 import {brandStyle,identity} from '../lib/brand'
 import {BrandImage, BrandLink} from '../components/Brand'
@@ -246,7 +247,7 @@ export default function Home({ preset }) {
   const { profile, user } = useAccount()
   const popular = useQuery({
     queryKey: ['popular'],
-    enabled: !!catalogClient,
+    enabled: !!catalogClient && (location.pathname!=='/' || !!preset),
     queryFn: ({ signal }) =>
       result(catalogClient.rpc('popular_topics', {}, { get: true }).abortSignal(signal)),
     retry: false,
@@ -352,7 +353,8 @@ export default function Home({ preset }) {
         .sort((a, b) => a.nearest - b.nearest)
     : []
   const newest=results.filter(c=>c.summary?.added_on).sort((a,b)=>b.summary.added_on.localeCompare(a.summary.added_on))
-  const landing=location.pathname==='/' && !preset && view==='list' && !['search','category','min','max','rating','trial','duration','age','format','district','radius'].some(key=>filters[key])
+  const homeHero=location.pathname==='/' && !preset && view==='list'
+  const landing=homeHero && !['search','category','min','max','rating','trial','duration','age','format','district','radius'].some(key=>filters[key])
   const popularSchools=Array.from(new Map(results.filter(c=>c.summary?.popular_rank).map(c=>[c.center_id,c])).values()).sort((a,b)=>a.summary.popular_rank-b.summary.popular_rank)
   const schools = [...new Map(results.filter((c) => c.center).map((c) => [c.center_id, c.center])).entries()]
   const places = useMemo(() => (view === 'list' ? new Map() : mapPlaces(results)), [results, view])
@@ -407,14 +409,14 @@ export default function Home({ preset }) {
   }
 
   return (
-    <main className="pb-12 discover">
+    <main className={'pb-12 discover'+(homeHero?' landing':'')}>
       {offline && (
         <p role="alert" className="mb-4 rounded-xl bg-[var(--accent-soft)] p-3 text-[var(--ink)]">
           {tr('Нет интернета. Доступны только загруженные данные.')}
         </p>
       )}
       <section className={'intro'+(preset||location.pathname==='/courses'?' subcatalog':'')} data-reveal>
-        <Prism/>
+        {homeHero?<Academy/>:<Prism/>}
         {!preset?<><h1 className="ts-title">{tr('Какой курс вам подойдёт?')}</h1>
         <p>{tr('Ищите курсы по всему Узбекистану. Сравнивайте цены, программы и филиалы.')}</p></>:<h1 className="ts-title">{query.data?.tree.get(Number(filters.category))?.at(-1)?.name || filters.city || tr('Каталог')}</h1>}
         <form className="finder glass" onSubmit={submit}>
@@ -477,12 +479,12 @@ export default function Home({ preset }) {
           </button>
         </form>
         {warning && !expanded && <p role="alert">{warning}</p>}
-        {popular.isError && (
+        {!homeHero && popular.isError && (
           <small role="status">
             {tr('Популярные запросы')} · {tr('Ошибка загрузки')}
           </small>
         )}
-        {popular.data?.length > 0 && (
+        {!homeHero && popular.data?.length > 0 && (
           <div className="row justify-center mt-3">
             {tr('Популярные запросы')}
             {popular.data.map(({ topic }) => (
@@ -498,6 +500,8 @@ export default function Home({ preset }) {
             ))}
           </div>
         )}
+        {homeHero&&<div className="next-step"><Link to="/ai">{tr('Подобрать с AI')}</Link>
+          <Link to="/compare">{tr('Сравнить центры')} ↗</Link></div>}
       </section>
       {query.data?.tree.size > 0 && (
         <div className="topics" data-reveal>
@@ -738,7 +742,7 @@ export default function Home({ preset }) {
               </section>
             ),
         )}
-      {view === 'list' && schools.length > 1 && (
+      {!landing && view === 'list' && schools.length > 1 && (
         <section className="schools">
           <h2>{tr('Центры')}</h2>
           <div className="tiles">

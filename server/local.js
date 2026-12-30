@@ -4,7 +4,7 @@ import assistant from '../api/assistant.js'
 import { createOtpHandler } from './otp.js'
 import sitemap from '../api/sitemap.js'
 function install(server) {
-  const vars = loadEnv(server.config.mode, cwd(), ['SMTP_', 'SUPABASE_SERVICE_ROLE_KEY','SUPABASE_SECRET_KEY','AI_','GEMINI_API_KEY','VITE_SUPABASE_', 'LLM_', 'CATALOG_', 'SITE_URL'])
+  const vars = loadEnv(server.config.mode, cwd(), ['OTP_SHARED_LIMITS','SMTP_', 'SUPABASE_SERVICE_ROLE_KEY','SUPABASE_SECRET_KEY','AI_','GEMINI_API_KEY','VITE_SUPABASE_', 'LLM_', 'CATALOG_', 'SITE_URL'])
   // Avoid pinning an empty OTP credential in process.env across Vite restarts.
   const otp = createOtpHandler(vars)
   for (const [k, v] of Object.entries(vars)) {

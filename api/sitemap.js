@@ -2,13 +2,13 @@ import { env } from 'node:process'
 import { serverCatalog } from '../server/catalog.js'
 import { slug, centerPath, xml } from '../src/lib/slug.js'
 export default async function handler(req, res) {
-  const base = env.SITE_URL
+  const base = env.SITE_URL || env.VITE_SITE_URL
   if (!base) return res.status(503).end()
   if (req.query?.robots || req.url.startsWith('/robots.txt')) {
     res.setHeader('Content-Type', 'text/plain')
     return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ' + base + '/sitemap.xml')
   }
-  if (!env.CATALOG_URL || !env.CATALOG_PUBLISHABLE_KEY) return res.status(503).end()
+  if (!(env.CATALOG_URL || env.VITE_SUPABASE_URL) || !(env.CATALOG_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY)) return res.status(503).end()
   const db = serverCatalog()
   async function rows(k, fields) {
     const out = []

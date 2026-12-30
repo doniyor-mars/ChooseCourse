@@ -3,7 +3,7 @@ import process, { env, argv, exitCode } from 'node:process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { Buffer } from 'node:buffer'
 
-const secrets = ['AI_GUARD_TOKEN', 'GEMINI_API_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'LLM_KEY']
+const secrets = ['SMTP_PASS', 'SMTP_USER', 'AI_GUARD_TOKEN', 'GEMINI_API_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'LLM_KEY']
 const values = new Set()
 let failed = !!exitCode
 for (const mode of ['development', 'production']) {

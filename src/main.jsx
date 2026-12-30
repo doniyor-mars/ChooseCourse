@@ -16,6 +16,7 @@ import '@fontsource/lato/400.css'
 import '@fontsource/lato/700.css'
 import './editorial.css'
 import './prism.css'
+import './midnight.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, networkMode: 'always' } },

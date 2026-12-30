@@ -107,8 +107,16 @@ const lead = z.object({
 
 const cache = memory(100, 120000),
   parsedQueries = memory(100, 120000)
+// Generated advice can explain criteria. Quantitative claims belong in verified catalog fields.
+const safeAdvice = text => text && !confidential(text) && !injection(text) &&
+  !/\d|[$€₽]|\b(?:uzs|usd)\b|сум(?:ов|а)?(?:\s|$)|so[‘’'ʻ]m(?:\s|$)/iu.test(text)
 const publicTitle = (s) => (confidential(s) || injection(s) ? '' : s.slice(0, 90))
 async function generate(guard, instruction, input, shape, signal, chunk, retried = false) {
+  // Request one complete structured document. Only validated results are streamed to the browser.
+  // Switch once on transient rejection, before any content has been generated.
+  const prefer31 = shape === analysis
+  const use31 = retried === 'unavailable' ? !prefer31 : prefer31
+  const model = use31 ? 'gemini-3.1-flash-lite' : 'gemini-3.5-flash-lite'
   const schema = z.toJSONSchema(shape, { target: 'draft-7' })
   delete schema.$schema
   const body = JSON.stringify({
@@ -134,8 +142,7 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
     completed = false
   try {
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:' +
-        (chunk ? 'streamGenerateContent?alt=sse' : 'generateContent'),
+      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
       {
         method: 'POST',
         signal,
@@ -146,6 +153,11 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
     )
     if (!res.ok) {
       await res.body?.cancel().catch(() => {})
+      console.warn(JSON.stringify({event:'gemini_http',status:res.status,model,retried,phase:chunk?'analysis':'filters'}))
+      if (!retried && [500,502,503,504].includes(res.status)) {
+        await pause(650, undefined, { signal })
+        return generate(guard, instruction, input, shape, signal, chunk, 'unavailable')
+      }
       if (res.status === 429) {
         const header = res.headers.get('retry-after')
         try {
@@ -175,7 +187,10 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
       )
     }
     const append = (event) => {
-      if (event.error)
+      if (event.error) {
+        const status=Number(event.error.code)
+        console.warn(JSON.stringify({event:'gemini_sse',status:Number.isInteger(status)?status:null,retried}))
+        if (!retried && !raw && !usage && [500,502,503,504].includes(status)) throw new Failure('TRANSIENT_UPSTREAM')
         throw new Failure(
           event.error.code === 429
             ? 'GEMINI_QUOTA_ERROR'
@@ -183,6 +198,7 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
               ? 'GEMINI_AUTH_ERROR'
               : 'GEMINI_NETWORK_ERROR',
         )
+      }
       usage = event.usageMetadata || usage
       const candidate = event.candidates?.[0]
       if (candidate?.finishReason && candidate.finishReason !== 'STOP')
@@ -194,10 +210,14 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
       if (raw.length > 32000) throw new Failure('INVALID_AI_RESPONSE')
       chunk?.()
     }
-    if (chunk) {
+    if (chunk && res.headers.get('content-type')?.includes('text/event-stream')) {
       try {
         await readEvents(res.body, append)
       } catch (e) {
+        if (e.message === 'TRANSIENT_UPSTREAM') {
+          await pause(650, undefined, { signal })
+          return generate(guard, instruction, input, shape, signal, chunk, 'unavailable')
+        }
         if (e.message === 'GEMINI_QUOTA_ERROR') return await guard.cooldown(res.headers.get('retry-after'))
         throw e
       }
@@ -206,6 +226,15 @@ async function generate(guard, instruction, input, shape, signal, chunk, retried
     return shape.parse(JSON.parse(raw))
   } catch (e) {
     if (e instanceof Failure) throw e
+    if (e instanceof TypeError && !signal.aborted) {
+      const code = e.cause?.code
+      console.warn(JSON.stringify({event:'gemini_transport', phase:chunk?'analysis':'filters',
+        code:['ECONNRESET','ETIMEDOUT','EAI_AGAIN','UND_ERR_SOCKET','UND_ERR_CONNECT_TIMEOUT'].includes(code)?code:'network'}))
+      if (!retried && !raw && !usage && !completed) {
+        await pause(650, undefined, {signal})
+        return generate(guard,instruction,input,shape,signal,chunk,true)
+      }
+    }
     throw new Failure(e instanceof TypeError ? 'GEMINI_NETWORK_ERROR' : 'INVALID_AI_RESPONSE')
   } finally {
     if (completed) await guard.settle(ticket, usage)
@@ -337,7 +366,19 @@ export async function gemini(req, res) {
       for (const key of ['district', 'category', 'max', 'radius']) params[key] = String(params[key] || '')
       if (!params.search && !params.category && !params.city && !params.format) {
         send({ filters: params })
-        send({ done: true, clarify: true })
+        const question = /как|чем|разниц|почему|како|what|how|qanday|farq|nima/i.test(data.text)
+        let advice
+        if(question){
+          const topicKey=digest([guard.scope,guard.revision,'guide',data])
+          const guide=cache.get(topicKey)||await generate(guard,
+            'Give short educational guidance in the requested language. Explain learning paths and skills only. Do not name providers or specific offers, addresses, prices, numbers, links or personal details. Ask a clarifying question. Return an empty rows array.',
+            {language:data.lang,question:data.text},analysis,signal,()=>send({progress:true}))
+          if(safeAdvice(guide.advice)){
+            cache.set(topicKey,guide)
+            advice=guide.advice
+          }
+        }
+        send({ done: true, clarify: true, ...(advice?{advice}:{}) })
         return res.end()
       }
       send({ filters: params })
@@ -397,6 +438,7 @@ export async function gemini(req, res) {
     const nominations = search ? {} : awards(rows)
     const payload = {
       language: data.lang,
+      ...(search && {question:data.text}),
       facts,
       subject: params.subject || params.search || dbData.tree.get(Number(params.category))?.at(-1)?.name,
       samePeriod,
@@ -407,20 +449,29 @@ export async function gemini(req, res) {
     send({ stage: 'recommend' })
     const cacheKey = digest([guard.scope, guard.revision, payload])
     let order = cache.get(cacheKey)
-    if (!order && selected.length) {
+    if (!order && (selected.length || (search && /как|чем|разниц|почему|како|what|how|qanday|farq|nima/i.test(data.text)))) {
+      // Keep database identifiers on our server and validate every returned alias.
+      const aliases = new Map(selected.map((c,i)=>[c.key,'C'+(i+1)]))
+      const request = {
+        ...payload,
+        facts:facts.map(f=>({...f,key:aliases.get(f.key)})),
+        nominations:Object.fromEntries(Object.entries(nominations).map(([key,ids])=>[key,ids.map(id=>aliases.get(id))]))
+      }
       order = await generate(
         guard,
-        'Write advice in the requested language (ru Russian, en English, uz Uzbek Latin). Give one or two short sentences recommending what to focus on for this subject, using known facts only. Discuss criteria rather than naming courses or schools. Do not quote titles, invent names, infer providers or suggest unsupported options. Ask about an important unknown when relevant. No numeric values, keys, personal details, markdown, links or invented claims. Analyze the supplied options against the subject and budget, considering cost and period, duration, schedule, program, age, format, location, distance, reviews and rating, teachers, certificate and trial when available. Order reasons and limitations by importance. Return only criteria from each option with value >= 0.5 as reasons, then weak and unknown criteria in limitations. Never compare costs if samePeriod is false. Unknown does not mean a disadvantage. Use every key exactly once. No changes to scores or unlisted claims.',
-        payload,
+        'Write advice in the requested language (ru Russian, en English, uz Uzbek Latin). Answer the educational question directly. Give short guidance on learning paths, skills and tradeoffs. Use only supplied evidence for course details. If no facts, give general learning guidance only, never claim availability. Discuss criteria rather than naming courses or schools. Do not quote titles, invent names, infer providers or suggest unsupported options. Ask about an important unknown when relevant. No numeric values, keys, personal details, links or invented claims. Analyze the supplied options against the subject and budget, considering cost and period, duration, schedule, program, age, format, location, distance, reviews and rating, teachers, certificate and trial when available. Order reasons and limitations by importance. Return only criteria from each option with value >= 0.5 as reasons, then weak and unknown criteria in limitations. Never compare costs if samePeriod is false. Unknown does not mean a disadvantage. Use every key exactly once. No changes to scores or unlisted claims.',
+        request,
         analysis,
         signal,
         () => send({ progress: true }),
       )
       if (
         order.rows.length !== selected.length ||
-        !selected.every((c) => order.rows.some((x) => x.key === c.key))
+        !selected.every((c) => order.rows.some((x) => x.key === aliases.get(c.key)))
       )
         throw Error('keys')
+      const keys=new Map([...aliases].map(([id,alias])=>[alias,id]))
+      order.rows=order.rows.map(row=>({...row,key:keys.get(row.key)}))
       cache.set(cacheKey, order)
     }
     for (const c of selected) {
@@ -441,7 +492,7 @@ export async function gemini(req, res) {
     }
     const advice = order?.advice?.trim()
     send({ done: true, nominations, samePeriod,
-      ...(advice && !confidential(advice) && !injection(advice) ? { advice } : {}) })
+      ...(safeAdvice(advice) ? { advice } : {}) })
     res.end()
   } catch (e) {
     if (controller.signal.aborted || res.destroyed || res.writableEnded) return

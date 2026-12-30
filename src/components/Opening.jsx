@@ -29,7 +29,7 @@ export function Opening() {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const book = intro.querySelector('.folio')
       const leaves = intro.querySelectorAll('.turn')
-      gsap.timeline({onComplete:close, defaults:{ease:'power2.inOut'}})
+      gsap.timeline({onComplete:close, defaults:{ease:'power2.inOut'}}).timeScale(3.5)
         .fromTo(book,{xPercent:-25,rotationX:24,rotationZ:-12,scale:.68,opacity:0},
           {rotationX:10,rotationZ:-4,scale:1,opacity:1,duration:.72,ease:'power3.out'})
         .to(book,{xPercent:0,rotationZ:0,rotationX:4,duration:1},.7)

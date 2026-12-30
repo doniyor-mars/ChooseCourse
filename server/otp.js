@@ -43,7 +43,7 @@ export function gmail(config) {
   return nodemailer.createTransport({
     host:config.SMTP_HOST, port:465, secure:true,
     auth:{user:config.SMTP_USER, pass:config.SMTP_PASS.replace(/\s/g,'')},
-    connectionTimeout:10000, greetingTimeout:10000, socketTimeout:15000,
+    connectionTimeout:6000, greetingTimeout:5000, socketTimeout:9000,
     disableFileAccess:true, disableUrlAccess:true,
   })
 }
@@ -104,6 +104,17 @@ export function createOtpHandler(config, auth=client, transport=gmail, now=Date.
     let stage='supabase_client'
     if(!verify) sending.add(id)
     try {
+      if(config.VERCEL || config.OTP_SHARED_LIMITS==='true'){
+        stage='shared_limits'
+        const key=config.SUPABASE_SERVICE_ROLE_KEY
+        if(!key || !config.VITE_SUPABASE_URL?.startsWith('https://')) return fail(503,'otp_unavailable')
+        const db=createClient(config.VITE_SUPABASE_URL,key,{auth:{persistSession:false,autoRefreshToken:false}})
+        const {data:delay,error}=await db.rpc('reserve_otp',{
+          ip_hash:createHash('sha256').update(String(ip)).digest('hex'),address_hash:id,verifying:verify
+        }).abortSignal(AbortSignal.timeout(4500))
+        if(error || !Number.isSafeInteger(delay) || delay<0) return fail(503,'otp_unavailable')
+        if(delay) return limited(delay)
+      }
       const provider=auth(config,!verify)
       if(!provider) return fail(503,'otp_unavailable')
       if(verify) {

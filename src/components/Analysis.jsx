@@ -92,7 +92,7 @@ export default function Analysis({ state, cancel, items, prefs }) {
       ) : (
         <>
           <h2 role="status">Gemini · {tr('Что повлияло на выбор')}</h2>
-          {typeof state.advice === 'string' && state.advice && <p className="ai-advice">{state.advice}</p>}
+          <details><summary>{tr('Подробнее')}</summary>
           <details>
             <summary>{tr('Этапы анализа')}</summary>
             <ol>
@@ -247,6 +247,7 @@ export default function Analysis({ state, cancel, items, prefs }) {
               </section>
             )
           })}
+          </details>
         </>
       )}
     </div>
